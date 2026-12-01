@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState, useCallback } from "react";
-import { CalendarCheck, Heart, Bell, UserRound, LayoutDashboard, Building2, PlusCircle, ShieldCheck, Star, Wallet, Trash2, Pencil, Pause, Play, Send, BedDouble, TrendingUp, FileCheck2, Archive } from "lucide-react";
+import { CalendarCheck, Heart, Bell, UserRound, LayoutDashboard, Building2, PlusCircle, ShieldCheck, Star, Wallet, Trash2, Pencil, Pause, Play, Send, BedDouble, TrendingUp, FileCheck2, Archive, ImagePlus, X, Loader2 } from "lucide-react";
 import { api, post, patch, egp, fmtDate, fmtTime, Ctx, LISTING_STATUS, PROP_TYPES, UNIT_TYPES } from "@/lib/client";
 import { btnP, btnS, btnD, card, Empty, Loading, Field, inp, Modal, VerifiedBadge, ConfirmBtn } from "./ui";
 import { BookingCard, PropertyCard } from "./cards";
@@ -196,12 +196,19 @@ function OwnerListingRow({ ctx, p, load, transition }: any) {
             {p.status === "published" && <button className={btnS} onClick={() => transition(p.id, "paused")}><Pause size={15} /> إيقاف مؤقت</button>}
             {p.status === "paused" && <button className={btnP} onClick={() => transition(p.id, "published")}><Play size={15} /> إعادة النشر</button>}
             {p.status === "rejected" && <button className={btnS} onClick={() => transition(p.id, "draft")}>رجوع لمسودة والتعديل</button>}
-            <button className={btnS} onClick={() => setOpen(!open)}><BedDouble size={15} /> {open ? "إخفاء" : "إدارة"} الغرف والأسعار</button>
+            <button className={btnS} onClick={() => setOpen(!open)}><BedDouble size={15} /> {open ? "إخفاء" : "إدارة"} الغرف والأسعار والصور</button>
             <ConfirmBtn label="أرشفة" className={btnS + " !text-red-600"} confirmLabel="تأكيد الأرشفة؟" onConfirm={async () => { try { await api(`/api/properties?id=${p.id}`, { method: "DELETE" }); trackListingStatusChange(p, p.status, "archived"); ctx.toast("تمت الأرشفة"); load(); } catch (e: any) { ctx.toast(e.message, "err"); } }} />
           </div>
         </div>
       </div>
       {open && <div className="mt-4 pt-4 border-t border-line space-y-3">
+        <div>
+          <p className="font-bold text-sm text-deep mb-2">صور السكن</p>
+          <PhotoManager ctx={ctx} images={p.images || []} onChange={async (next) => {
+            try { await patch("/api/properties", { propertyId: p.id, images: next }); ctx.toast("اتحفظت صور السكن ✅"); load(); }
+            catch (e: any) { ctx.toast(e.message, "err"); }
+          }} />
+        </div>
         {(p.units || []).map((u: any) => <UnitEditor key={u.id} ctx={ctx} u={u} load={load} />)}
         <form className="bg-mint/50 rounded-xl p-3 grid grid-cols-2 md:grid-cols-4 gap-3 items-end" onSubmit={async e => { e.preventDefault(); try { await patch("/api/properties", { action: "add_unit", propertyId: p.id, ...unitForm }); ctx.toast("اتضافت الوحدة ✅"); load(); } catch (err: any) { ctx.toast(err.message, "err"); } }}>
           <Field label="اسم الوحدة الجديدة"><input className={inp} value={unitForm.name} onChange={e => setUnitForm({ ...unitForm, name: e.target.value })} placeholder="غرفة بحمام" required /></Field>
@@ -256,6 +263,53 @@ function OwnerReviews({ ctx, props }: any) {
   </div>;
 }
 
+const PHOTO_MAX = 8;
+const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+
+/** Upload listing photos from the device. The server re-checks type, size and count. */
+function PhotoManager({ ctx, images, onChange, max = PHOTO_MAX }: { ctx: Ctx; images: string[]; onChange: (next: string[]) => void; max?: number }) {
+  const [busy, setBusy] = useState(false);
+  const enabled = Boolean(ctx.settings?.uploadsEnabled);
+  const pick = async (files: FileList | null) => {
+    if (!files || !files.length) return;
+    const room = Math.max(0, max - images.length);
+    if (!room) return ctx.toast(`الحد الأقصى ${max} صور للسكن`, "err");
+    const list = Array.from(files).slice(0, room);
+    const bad = list.find(f => !PHOTO_TYPES.includes(f.type) || f.size > PHOTO_MAX_BYTES);
+    if (bad) return ctx.toast(`«${bad.name}» لازم تكون JPG أو PNG أو WebP وأقل من ٥ ميجا`, "err");
+    setBusy(true);
+    try {
+      const fd = new FormData();
+      list.forEach(f => fd.append("file", f));
+      const r = await fetch("/api/uploads", { method: "POST", body: fd });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || "فشل رفع الصورة، حاول تاني");
+      onChange([...images, ...((data.images as string[]) || [])].slice(0, max));
+      ctx.toast("اترفعت الصور ✅");
+    } catch (e: any) { ctx.toast(e.message, "err"); } finally { setBusy(false); }
+  };
+  return (
+    <div>
+      <div className="flex gap-2 flex-wrap">{images.map(s => (
+        <div key={s} className="relative">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={s} alt="صورة السكن" className="w-24 h-16 object-cover rounded-lg border border-line" />
+          <button type="button" title="حذف الصورة" onClick={() => onChange(images.filter(x => x !== s))} className="absolute -top-1.5 -right-1.5 bg-white border border-line rounded-full w-5 h-5 flex items-center justify-center text-red-600 shadow"><X size={12} /></button>
+        </div>))}
+      </div>
+      {!images.length && <p className="text-xs text-muted">لم تُضف صورًا بعد.</p>}
+      {enabled && images.length < max && (
+        <label className={`${btnS} mt-2 cursor-pointer ${busy ? "opacity-60 pointer-events-none" : ""}`}>
+          {busy ? <><Loader2 size={15} className="animate-spin" /> جارٍ الرفع…</> : <><ImagePlus size={15} /> ارفع صور من جهازك</>}
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" disabled={busy} onChange={e => { const files = e.target.files; pick(files); e.target.value = ""; }} />
+        </label>
+      )}
+      <p className="text-[11px] text-muted mt-1">{enabled ? `حتى ${max} صور — JPG أو PNG أو WebP، وأقل من ٥ ميجا للصورة.` : "رفع الصور غير مفعّل حاليًا — استخدم رابط صورة https."}</p>
+    </div>
+  );
+}
+
 export function ListingForm({ ctx, onDone }: { ctx: Ctx; onDone: () => void }) {
   const [f, setF] = useState({ title: "", description: "", city: "", neighborhood: "", university: "", distanceKm: 0, type: "", gender: "", rules: "", amenities: [] as string[], images: [] as string[], customImage: "" });
   const [units, setUnits] = useState([{ name: "", unitType: "غرفة خاصة", totalBeds: 1, capacity: 1, monthlyPrice: 0, deposit: 0, cleaningFee: 0 }]);
@@ -295,12 +349,8 @@ export function ListingForm({ ctx, onDone }: { ctx: Ctx; onDone: () => void }) {
         <div className="flex flex-wrap gap-2">{(ctx.settings?.amenities || []).map((a: string) => <button type="button" key={a} onClick={() => setF({ ...f, amenities: f.amenities.includes(a) ? f.amenities.filter(x => x !== a) : [...f.amenities, a] })} className={`px-3 py-1.5 rounded-full text-xs font-bold border transition ${f.amenities.includes(a) ? "bg-primary text-white border-primary" : "bg-white border-line text-muted"}`}>{a}</button>)}</div>
       </div>
       <div><p className="font-bold text-sm text-deep mb-2">صور السكن</p>
-        <div className="flex gap-2 flex-wrap">{f.images.map(s => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={s} src={s} alt="صورة السكن" onClick={() => setF({ ...f, images: f.images.filter(x => x !== s) })} className="w-24 h-16 object-cover rounded-lg cursor-pointer border-2 border-primary" />
-        ))}</div>
-        {!f.images.length && <p className="text-xs text-muted">لم تُضف صورًا بعد.</p>}
-        <input className={inp + " mt-2"} placeholder="الصق رابط صورة حقيقية من السكن https://…" dir="ltr" style={{ textAlign: "right" }} value={f.customImage} onChange={e => setF({ ...f, customImage: e.target.value })} />
+        <PhotoManager ctx={ctx} images={f.images} onChange={next => setF({ ...f, images: next })} />
+        <input className={inp + " mt-2"} placeholder="أو الصق رابط صورة حقيقية من السكن https://…" dir="ltr" style={{ textAlign: "right" }} value={f.customImage} onChange={e => setF({ ...f, customImage: e.target.value })} />
         <p className="text-[11px] text-muted mt-1">أضف صورًا حقيقية للسكن فقط. لا تُستخدم صور افتراضية.</p>
       </div>
       <div className="space-y-3"><p className="font-bold text-sm text-deep">الغرف والأسعار</p>

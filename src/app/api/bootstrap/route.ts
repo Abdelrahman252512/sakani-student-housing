@@ -4,6 +4,7 @@ import { faqs, properties, units, bookings } from "@/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { ensurePrimaryAdmin } from "@/lib/seed";
 import { currentUser, getSettings, publicUser } from "@/lib/server";
+import { storageConfigured } from "@/lib/storage";
 export async function GET() {
   try {
     await ensurePrimaryAdmin();
@@ -16,6 +17,6 @@ export async function GET() {
     const verifiedCount = pubs.filter(p => p.isVerified).length;
     const cities = [...new Set(pubs.map(p => p.city))];
     const cityStats = cities.map(c => ({ city: c, count: pubs.filter(p => p.city === c).length }));
-    return NextResponse.json({ settings, faqs: faqList, me: me ? publicUser(me) : null, stats: { published: pubs.length, beds, verifiedCount, confirmedBookings: conf.length, cityStats } });
+    return NextResponse.json({ settings: { ...settings, uploadsEnabled: storageConfigured() }, faqs: faqList, me: me ? publicUser(me) : null, stats: { published: pubs.length, beds, verifiedCount, confirmedBookings: conf.length, cityStats } });
   } catch (e) { console.error("server error", e); return NextResponse.json({ error: "حدث خطأ غير متوقع" }, { status: 500 }); }
 }

@@ -3,6 +3,7 @@ import { db } from "@/db";
 import { properties, units, reviews, users, bookings, verifications, favorites } from "@/db/schema";
 import { eq, desc, inArray } from "drizzle-orm";
 import { currentUser, audit, notify } from "@/lib/server";
+import { cleanImageList } from "@/lib/storage";
 
 const ACTIVE = ["pending_owner", "awaiting_payment", "confirmed"];
 function overlaps(aIn: string, aOut: string, bIn: string, bOut: string) { return aIn < bOut && bIn < aOut; }
@@ -103,7 +104,7 @@ export async function POST(req: Request) {
     if (!String(b.city || "").trim() || !String(b.neighborhood || "").trim() || !String(b.university || "").trim() || !String(b.type || "").trim() || !String(b.gender || "").trim() || !Number.isFinite(Number(b.distanceKm)) || Number(b.distanceKm) <= 0) {
       return NextResponse.json({ error: "أكمل المدينة والمنطقة والجامعة والمسافة ونوع السكن" }, { status: 400 });
     }
-    const images = Array.isArray(b.images) ? b.images.filter((image: unknown) => typeof image === "string" && image.startsWith("https://")) : [];
+    const images = cleanImageList(b.images);
     if (b.submit && !images.length) return NextResponse.json({ error: "أضف صورة حقيقية للسكن قبل إرساله للمراجعة" }, { status: 400 });
     const [p] = await db.insert(properties).values({
       ownerId: me.id, title: String(b.title).trim().slice(0, 120), description: String(b.description || "").slice(0, 5000), city: String(b.city), neighborhood: String(b.neighborhood),
@@ -151,7 +152,7 @@ export async function PATCH(req: Request) {
     if (!p) return NextResponse.json({ error: "السكن غير موجود" }, { status: 404 });
     const isOwner = p.ownerId === me.id, isAdmin = me.role === "admin";
     if (!isOwner && !isAdmin) return NextResponse.json({ error: "غير مصرح بتعديل سكن مالك آخر" }, { status: 403 });
-    const nextImages = Array.isArray(b.images) ? b.images.filter((image: unknown) => typeof image === "string" && image.startsWith("https://")) : p.images;
+    const nextImages = Array.isArray(b.images) ? cleanImageList(b.images) : cleanImageList(p.images);
     if (p.status === "published" && !nextImages.length) return NextResponse.json({ error: "لا يمكن نشر إعلان من دون صورة حقيقية" }, { status: 400 });
     if (b.action === "transition") {
       const to = String(b.to);
