@@ -25,7 +25,7 @@ const MODULES = [
 ];
 function Stat({ label, value, sub }: any) { return <div className={card + " p-4"}><p className="text-2xl font-black text-primary">{value}</p><p className="text-xs font-bold text-deep mt-0.5">{label}</p>{sub && <p className="text-[11px] text-muted">{sub}</p>}</div>; }
 function Bar({ label, v, max, color = "bg-primary" }: any) {
-  return <div className="flex items-center gap-3 text-[13px]"><span className="w-36 shrink-0 text-muted font-bold truncate">{label}</span><div className="flex-1 h-5 bg-slate-100 rounded-lg overflow-hidden"><div className={`h-full ${color} rounded-lg transition-all`} style={{ width: max ? `${Math.round((v / max) * 100)}%` : "0%" }} /></div><span className="font-black text-deep w-24 text-end">{typeof v === "number" && v > 50 ? egp(v) : v}</span></div>;
+  return <div className="flex items-center gap-3 text-[13px]"><span className="w-24 sm:w-36 shrink-0 text-muted font-bold truncate">{label}</span><div className="flex-1 h-5 bg-slate-100 rounded-lg overflow-hidden"><div className={`h-full ${color} rounded-lg transition-all`} style={{ width: max ? `${Math.round((v / max) * 100)}%` : "0%" }} /></div><span className="font-black text-deep w-16 sm:w-24 text-end">{typeof v === "number" && v > 50 ? egp(v) : v}</span></div>;
 }
 const th = "px-3 py-2.5 text-start text-[11px] font-black text-muted whitespace-nowrap";
 const td = "px-3 py-2.5 text-[13px] whitespace-nowrap";
@@ -49,7 +49,7 @@ export function AdminView({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
         </div>
       </div>
       <div className="flex flex-col lg:flex-row gap-5 items-start">
-        <div className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar lg:w-60 shrink-0">
+        <div className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar w-full min-w-0 max-w-full lg:w-60 lg:shrink-0">
           {MODULES.map(m => {
             const badge = m.id === "verification" ? s.pendingVerifications : m.id === "listings" ? s.pendingListings : m.id === "support" ? s.openTickets : m.id === "reports" ? s.openReports : 0;
             return <button key={m.id} onClick={() => setTab(m.id)} className={`flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-bold whitespace-nowrap transition ${tab === m.id ? "bg-deep text-white" : "bg-white border border-line text-muted hover:text-primary hover:border-primary"}`}><m.icon size={16} />{m.label}{badge > 0 && <span className="bg-red-500 text-white text-[10px] px-1.5 rounded-full font-black">{badge}</span>}</button>;

@@ -8,7 +8,7 @@ import { BookingCard, PropertyCard } from "./cards";
 import { trackEvent, trackListingStatusChange } from "@/lib/analytics";
 
 function SideNav({ items, tab, setTab }: any) {
-  return <div className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar lg:w-56 shrink-0">
+  return <div className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar w-full min-w-0 max-w-full lg:w-56 lg:shrink-0">
     {items.map((it: any) => <button key={it.id} onClick={() => setTab(it.id)} className={`flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-bold whitespace-nowrap transition ${tab === it.id ? "bg-primary text-white shadow shadow-primary/25" : "bg-white border border-line text-muted hover:text-primary hover:border-primary"}`}><it.icon size={17} />{it.label}{it.count !== undefined && it.count > 0 && <span className={`text-[10px] px-1.5 rounded-full ${tab === it.id ? "bg-white text-primary" : "bg-red-500 text-white"}`}>{it.count}</span>}</button>)}
   </div>;
 }
