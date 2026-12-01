@@ -143,5 +143,5 @@ export async function POST(req: Request) {
       }
       default: return NextResponse.json({ error: "إجراء غير معروف", defaults: DEFAULT_SETTINGS }, { status: 400 });
     }
-  } catch (e) { return NextResponse.json({ error: String(e) }, { status: 500 }); }
+  } catch (e) { console.error("server error", e); return NextResponse.json({ error: "حدث خطأ غير متوقع" }, { status: 500 }); }
 }

@@ -81,7 +81,7 @@ export async function GET(req: Request) {
     const page = Math.max(1, Number(sp.get("page") || 1)); const perPage = 9;
     const total = enriched.length;
     return NextResponse.json({ properties: enriched.slice((page - 1) * perPage, page * perPage), total, page, pages: Math.max(1, Math.ceil(total / perPage)) });
-  } catch (e) { return NextResponse.json({ error: String(e) }, { status: 500 }); }
+  } catch (e) { console.error("properties error", e); return NextResponse.json({ error: "حدث خطأ غير متوقع" }, { status: 500 }); }
 }
 
 const TRANSITIONS: Record<string, string[]> = {
@@ -106,9 +106,9 @@ export async function POST(req: Request) {
     const images = Array.isArray(b.images) ? b.images.filter((image: unknown) => typeof image === "string" && image.startsWith("https://")) : [];
     if (b.submit && !images.length) return NextResponse.json({ error: "أضف صورة حقيقية للسكن قبل إرساله للمراجعة" }, { status: 400 });
     const [p] = await db.insert(properties).values({
-      ownerId: me.id, title: String(b.title).trim(), description: String(b.description || ""), city: String(b.city), neighborhood: String(b.neighborhood),
+      ownerId: me.id, title: String(b.title).trim().slice(0, 120), description: String(b.description || "").slice(0, 5000), city: String(b.city), neighborhood: String(b.neighborhood),
       university: String(b.university), distanceKm: Number(b.distanceKm), type: String(b.type), gender: String(b.gender),
-      status: b.submit ? "pending_review" : "draft", amenities: Array.isArray(b.amenities) ? b.amenities : [], rules: String(b.rules || ""),
+      status: b.submit ? "pending_review" : "draft", amenities: Array.isArray(b.amenities) ? b.amenities : [], rules: String(b.rules || "").slice(0, 2000),
       images,
     }).returning();
     for (const u of unitsIn) {
@@ -116,7 +116,7 @@ export async function POST(req: Request) {
     }
     await audit(me, "listing.create", `property:${p.id}`, p.title);
     return NextResponse.json({ property: p });
-  } catch (e) { return NextResponse.json({ error: String(e) }, { status: 500 }); }
+  } catch (e) { console.error("properties error", e); return NextResponse.json({ error: "حدث خطأ غير متوقع" }, { status: 500 }); }
 }
 
 export async function PATCH(req: Request) {
@@ -172,7 +172,7 @@ export async function PATCH(req: Request) {
     }).where(eq(properties.id, p.id)).returning();
     await audit(me, "listing.edit", `property:${p.id}`, np.title);
     return NextResponse.json({ property: np });
-  } catch (e) { return NextResponse.json({ error: String(e) }, { status: 500 }); }
+  } catch (e) { console.error("properties error", e); return NextResponse.json({ error: "حدث خطأ غير متوقع" }, { status: 500 }); }
 }
 export async function DELETE(req: Request) {
   const me = await currentUser();
