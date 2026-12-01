@@ -1,8 +1,8 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { db } from "@/db";
-import { sessions, users, notifications, auditLogs, settingsTable } from "@/db/schema";
-import { eq, gt } from "drizzle-orm";
+import { sessions, users, notifications, auditLogs, settingsTable, rateLimits } from "@/db/schema";
+import { and, eq, gt, ne } from "drizzle-orm";
 
 export function hashPassword(pw: string) {
   const salt = randomBytes(16).toString("hex");
@@ -21,7 +21,7 @@ export async function createSession(userId: number) {
   const expires = new Date(Date.now() + 30 * 24 * 3600 * 1000);
   await db.insert(sessions).values({ token, userId, expiresAt: expires });
   const c = await cookies();
-  c.set("sakani_session", token, { httpOnly: true, sameSite: "lax", path: "/", expires });
+  c.set("sakani_session", token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", expires });
   return token;
 }
 export async function currentUser() {
@@ -124,3 +124,27 @@ export function matchScore(a: { city: string; university: string; budget: number
 }
 export function bookingCode() { return "SKN-" + randomBytes(3).toString("hex").toUpperCase(); }
 export const gtHelper = gt;
+
+export async function clientIp() {
+  const h = await headers();
+  const forwarded = (h.get("x-forwarded-for") || "").split(",")[0].trim();
+  return forwarded || h.get("x-real-ip") || "unknown";
+}
+export async function rateLimit(key: string, limit: number, windowSeconds: number) {
+  const now = new Date();
+  const [row] = await db.select().from(rateLimits).where(eq(rateLimits.key, key));
+  if (!row || row.resetAt <= now) {
+    const resetAt = new Date(now.getTime() + windowSeconds * 1000);
+    await db.insert(rateLimits).values({ key, count: 1, resetAt })
+      .onConflictDoUpdate({ target: rateLimits.key, set: { count: 1, resetAt } });
+    return { ok: true, retryAfter: 0 };
+  }
+  if (row.count >= limit) return { ok: false, retryAfter: Math.ceil((row.resetAt.getTime() - now.getTime()) / 1000) };
+  await db.update(rateLimits).set({ count: row.count + 1 }).where(eq(rateLimits.key, key));
+  return { ok: true, retryAfter: 0 };
+}
+export async function revokeOtherSessions(userId: number) {
+  const c = await cookies();
+  const token = c.get("sakani_session")?.value || "";
+  await db.delete(sessions).where(and(eq(sessions.userId, userId), ne(sessions.token, token)));
+}

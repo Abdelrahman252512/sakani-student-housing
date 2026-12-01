@@ -222,3 +222,9 @@ export type User = typeof users.$inferSelect;
 export type Property = typeof properties.$inferSelect;
 export type Unit = typeof units.$inferSelect;
 export type Booking = typeof bookings.$inferSelect;
+
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull().default(0),
+  resetAt: timestamp("reset_at").notNull(),
+});

@@ -59,7 +59,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ verifications: list.map(v => ({ ...v, user: us.find(u => u.id === v.userId), property: props.find(p => p.id === v.propertyId) })) });
     }
     return NextResponse.json({ error: "kind?" }, { status: 400 });
-  } catch (e) { return NextResponse.json({ error: String(e) }, { status: 500 }); }
+  } catch (e) { console.error("social error", e); return NextResponse.json({ error: "حدث خطأ غير متوقع" }, { status: 500 }); }
 }
 
 export async function POST(req: Request) {
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
         const [dup] = await db.select().from(reviews).where(eq(reviews.bookingId, bkId));
         if (dup) return NextResponse.json({ error: "قيّمت الحجز ده قبل كده" }, { status: 409 });
         const rating = Math.min(5, Math.max(1, Number(b.rating || 5)));
-        const [r] = await db.insert(reviews).values({ propertyId: bk.propertyId, bookingId: bkId, studentId: me.id, rating, text: String(b.text || "").trim() }).returning();
+        const [r] = await db.insert(reviews).values({ propertyId: bk.propertyId, bookingId: bkId, studentId: me.id, rating, text: String(b.text || "").trim().slice(0, 2000) }).returning();
         await notify(bk.ownerId, "تقييم جديد لسكنك", `قيّم طالب سكنك بـ${rating} نجوم`, "review");
         return NextResponse.json({ review: r });
       }
@@ -111,7 +111,7 @@ export async function POST(req: Request) {
         const cid = Number(b.conversationId);
         const [c] = await db.select().from(conversations).where(eq(conversations.id, cid));
         if (!c || (c.studentId !== me.id && c.ownerId !== me.id)) return NextResponse.json({ error: "غير مصرح" }, { status: 403 });
-        const [m] = await db.insert(messages).values({ conversationId: cid, senderId: me.id, text: String(b.text || "").trim() }).returning();
+        const [m] = await db.insert(messages).values({ conversationId: cid, senderId: me.id, text: String(b.text || "").trim().slice(0, 2000) }).returning();
         await db.update(conversations).set({ lastText: m.text, updatedAt: new Date() }).where(eq(conversations.id, cid));
         await notify(c.studentId === me.id ? c.ownerId : c.studentId, "رسالة جديدة", m.text.slice(0, 120), "message");
         return NextResponse.json({ message: m });
@@ -159,8 +159,9 @@ export async function POST(req: Request) {
         return NextResponse.json({ request: nr });
       }
       case "ticket": {
-        const [t] = await db.insert(supportTickets).values({ userId: me.id, category: String(b.category || "عام"), subject: String(b.subject || "").trim(), message: String(b.message || "") }).returning();
-        if (!t.subject) return NextResponse.json({ error: "عنوان التذكرة مطلوب" }, { status: 400 });
+        const subject = String(b.subject || "").trim().slice(0, 200);
+        if (!subject) return NextResponse.json({ error: "عنوان التذكرة مطلوب" }, { status: 400 });
+        const [t] = await db.insert(supportTickets).values({ userId: me.id, category: String(b.category || "عام").slice(0, 60), subject, message: String(b.message || "").slice(0, 5000) }).returning();
         return NextResponse.json({ ticket: t });
       }
       case "report": {

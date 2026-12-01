@@ -77,7 +77,7 @@ export async function POST(req: Request) {
     await notify(p.ownerId, "طلب حجز جديد", `طلب ${bk.code} في «${p.title}» من ${me.name} — راجعه وقبوله من لوحتك`, "booking");
     await audit(me, "booking.create", `booking:${bk.id}`, `${bk.code} total=${q.total}`);
     return NextResponse.json({ booking: bk });
-  } catch (e) { return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 400 }); }
+  } catch (e) { const msg = e instanceof Error ? e.message : String(e); const safe = /^[^A-Za-z]/.test(msg) ? msg : "حدث خطأ غير متوقع"; if (safe !== msg) console.error("booking error", e); return NextResponse.json({ error: safe }, { status: 400 }); }
 }
 
 export async function PATCH(req: Request) {
@@ -124,5 +124,5 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ booking: nb });
     }
     return NextResponse.json({ error: "إجراء غير معروف" }, { status: 400 });
-  } catch (e) { return NextResponse.json({ error: String(e) }, { status: 500 }); }
+  } catch (e) { console.error("bookings error", e); return NextResponse.json({ error: "حدث خطأ غير متوقع" }, { status: 500 }); }
 }
