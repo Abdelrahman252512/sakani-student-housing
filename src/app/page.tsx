@@ -5,13 +5,13 @@ import {
   Home as HomeIcon, Search, MapPin, ShieldCheck, BedDouble, Users, Heart, Bell, Menu, X, ChevronDown,
   CalendarDays, Wallet, GraduationCap, Building2, MessageCircle, Star, CheckCircle2, Clock, Flag,
   Wifi, Snowflake, Bath, UtensilsCrossed, WashingMachine, BookOpen, Refrigerator, ShieldCheck as Sec, Sparkles,
-  ArrowLeft, LogOut, LayoutDashboard, HeartHandshake, LifeBuoy, SlidersHorizontal, Eye, EyeOff, Share2, BadgeCheck, FileText, Scale,
-} from "lucide-react";
+  ArrowLeft, LogOut, LayoutDashboard, HeartHandshake, LifeBuoy, SlidersHorizontal, Eye, EyeOff, Share2, BadgeCheck, FileText, Scale, KeyRound } from "lucide-react";
 import { api, post, egp, fmtDate, today, addDays, Ctx, View, PROP_TYPES } from "@/lib/client";
 import { btnP, btnS, card, Empty, Loading, Field, inp, Modal, VerifiedBadge, Stars, Avatar } from "@/components/ui";
 import { PropertyCard, QuoteBox } from "@/components/cards";
 import { StudentDash, OwnerDash } from "@/components/dashboards";
 import { AdminView } from "@/components/admin";
+import { AccountView } from "@/components/account";
 import { MessagesView, RoommatesView, SupportView } from "@/components/extra";
 import { PwaInstallButton } from "@/components/pwa-install";
 import { trackEvent } from "@/lib/analytics";
@@ -123,6 +123,7 @@ export default function App() {
                   <div className="px-3 py-2 border-b border-line mb-1"><p className="font-black text-deep text-sm">{user.name}</p><p className="text-xs text-muted" dir="ltr" style={{ textAlign: "right" }}>{user.email}</p><span className="text-[10px] bg-mint text-primary-dark font-black px-2 py-0.5 rounded-full">{user.role === "admin" ? "مشرف" : user.role === "owner" ? "مالك سكن" : "طالب"}{user.isVerified ? " • موثّق ✅" : ""}</span></div>
                   {[{ v: dashFor(), l: user.role === "admin" ? "وحدة تحكم الإدارة" : user.role === "owner" ? "لوحة المالك" : "لوحتي وحجوزاتي", i: LayoutDashboard }, { v: { name: "messages" }, l: "رسائلي", i: MessageCircle }, { v: { name: "roommates" }, l: "شريك السكن", i: HeartHandshake }, { v: { name: "support" }, l: "الدعم الفني", i: LifeBuoy }].map(x => (
                     <button key={x.l} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-ink hover:bg-mint hover:text-primary" onClick={() => nav(x.v as View)}><x.i size={16} />{x.l}</button>))}
+                  <button className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-ink hover:bg-mint hover:text-primary" onClick={() => nav({ name: "account" })}><KeyRound size={16} /> حسابي وكلمة المرور</button>
                   <button className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-red-600 hover:bg-red-50" onClick={logout}><LogOut size={16} /> تسجيل الخروج</button>
                 </div>}
               </div>
@@ -153,6 +154,7 @@ export default function App() {
           view.name === "admin" ? (user.role === "admin" ? <AdminView ctx={ctx} initialTab={view.tab} /> : <div className={card + " max-w-lg mx-auto my-16"}><Empty title="غير مصرح" sub="وحدة تحكم الإدارة للمشرفين فقط" /></div>) :
           view.name === "messages" ? <MessagesView ctx={ctx} initialConv={view.id} /> :
           view.name === "roommates" ? <RoommatesView ctx={ctx} /> :
+          view.name === "account" ? <AccountView ctx={ctx} /> :
           view.name === "support" ? <SupportView ctx={ctx} /> :
           <Home ctx={ctx} boot={boot} />}
       </main>

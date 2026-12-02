@@ -1,0 +1,79 @@
+"use client";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useState } from "react";
+import { KeyRound, ShieldCheck, Mail, UserRound, CheckCircle2, AlertCircle } from "lucide-react";
+import { patch, Ctx } from "@/lib/client";
+import { btnP, card, Field, inp } from "./ui";
+
+const MIN_PASSWORD = 8;
+
+export function AccountView({ ctx }: { ctx: Ctx }) {
+  const user = ctx.user;
+  const [f, setF] = useState({ current: "", next: "", confirm: "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+
+  if (!user) return null;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(""); setDone(false);
+    if (!f.current) return setError("اكتب كلمة المرور الحالية");
+    if (f.next.length < MIN_PASSWORD) return setError(`كلمة المرور الجديدة لازم تكون ${MIN_PASSWORD} أحرف على الأقل`);
+    if (f.next !== f.confirm) return setError("كلمة المرور الجديدة وتأكيدها مش متطابقين");
+    if (f.next === f.current) return setError("كلمة المرور الجديدة لازم تختلف عن الحالية");
+    setBusy(true);
+    try {
+      await patch("/api/auth", { currentPassword: f.current, newPassword: f.next });
+      setF({ current: "", next: "", confirm: "" });
+      setDone(true);
+      ctx.toast("تم تغيير كلمة المرور ✅");
+    } catch (err: any) {
+      setError(err?.message || "تعذّر تغيير كلمة المرور، حاول تاني");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
+      <div>
+        <h1 className="font-black text-2xl text-deep">حسابي والأمان</h1>
+        <p className="text-sm text-muted mt-1">بياناتك الأساسية وتغيير كلمة المرور.</p>
+      </div>
+
+      <div className={card + " p-5"}>
+        <p className="font-bold text-sm text-deep mb-3 flex items-center gap-2"><UserRound size={16} /> بيانات الحساب</p>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="الاسم"><div className={inp + " bg-slate-50 text-muted"}>{user.name}</div></Field>
+          <Field label="البريد الإلكتروني"><div className={inp + " bg-slate-50 text-muted flex items-center gap-2"} dir="ltr" style={{ textAlign: "right" }}><Mail size={14} />{user.email}</div></Field>
+        </div>
+        <p className="text-xs text-muted mt-2">الدور: {user.role === "admin" ? "مشرف" : user.role === "owner" ? "مالك سكن" : "طالب"}{user.isVerified ? " • موثّق ✅" : ""}</p>
+      </div>
+
+      <form className={card + " p-5 space-y-4"} onSubmit={submit}>
+        <p className="font-bold text-sm text-deep flex items-center gap-2"><KeyRound size={16} /> تغيير كلمة المرور</p>
+        <Field label="كلمة المرور الحالية">
+          <input className={inp} type="password" autoComplete="current-password" value={f.current} onChange={e => setF({ ...f, current: e.target.value })} />
+        </Field>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <Field label="كلمة المرور الجديدة">
+            <input className={inp} type="password" autoComplete="new-password" value={f.next} onChange={e => setF({ ...f, next: e.target.value })} />
+          </Field>
+          <Field label="تأكيد كلمة المرور الجديدة">
+            <input className={inp} type="password" autoComplete="new-password" value={f.confirm} onChange={e => setF({ ...f, confirm: e.target.value })} />
+          </Field>
+        </div>
+        <p className="text-[11px] text-muted">{MIN_PASSWORD} أحرف على الأقل. أي أجهزة تانية مسجّلة دخول هتخرج تلقائيًا، وهتفضل إنت داخل هنا.</p>
+
+        {error && <p className="text-sm font-bold text-red-600 flex items-center gap-1.5"><AlertCircle size={15} /> {error}</p>}
+        {done && <p className="text-sm font-bold text-emerald-700 flex items-center gap-1.5"><CheckCircle2 size={15} /> تم تغيير كلمة المرور، استخدم الجديدة في الدخول بعد كده.</p>}
+
+        <button className={btnP} disabled={busy} type="submit">{busy ? "جارٍ الحفظ…" : "حفظ كلمة المرور الجديدة"}</button>
+      </form>
+
+      <p className="text-xs text-muted flex items-center gap-1.5"><ShieldCheck size={14} /> كلمة المرور بتتخزن مشفّرة (scrypt) ومحدش يقدر يشوفها، ولا حتى الإدارة.</p>
+    </div>
+  );
+}
