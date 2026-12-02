@@ -114,5 +114,9 @@ export async function uploadListingImage(buf: Buffer, img: DetectedImage): Promi
   const data = (await res.json()) as { secure_url?: string; public_id?: string; width?: number; height?: number; format?: string; bytes?: number };
   const url = data.secure_url || "";
   if (!url.startsWith(`https://res.cloudinary.com/${CLOUD_NAME}/`)) throw new Error("cloudinary_unexpected_url");
-  return { url, publicId: data.public_id || `${FOLDER}/${publicId}`, width: data.width, height: data.height, format: data.format, bytes: data.bytes };
+  // Deliver a derived asset (auto format + auto quality) instead of the raw upload:
+  // the derivative is re-encoded, so phone-photo EXIF (including GPS) is stripped,
+  // and phones get a much smaller WebP/AVIF file.
+  const delivery = url.replace("/image/upload/", "/image/upload/f_auto,q_auto/");
+  return { url: delivery, publicId: data.public_id || `${FOLDER}/${publicId}`, width: data.width, height: data.height, format: data.format, bytes: data.bytes };
 }
