@@ -1,0 +1,17 @@
+name: Keep Sakani awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping live site
+        run: |
+          curl --silent --show-error --location --max-time 120 --retry 3 --retry-delay 10 --output /dev/null --write-out "HTTP %{http_code} in %{time_total}s\n" https://sakani-student-housing.onrender.com/
