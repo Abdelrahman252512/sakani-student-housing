@@ -2,19 +2,19 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "أوضتي | سكن طلاب موثّق في دمياط ورأس البر",
-  description: "منصة أوضتي لحجز السكن الطلابي الموثّق بجانب جامعة دمياط وجامعة حورس — شقق وغرف وأسِرّة بأسعار واضحة وحجز آمن.",
+  title: "سكني | سكن طلاب موثّق في دمياط ورأس البر",
+  description: "منصة سكني لحجز السكن الطلابي الموثّق بجانب جامعة دمياط وجامعة حورس — شقق وغرف وأسِرّة بأسعار واضحة وحجز آمن.",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
-      { url: "/brand/favicon.png", sizes: "64x64", type: "image/png" },
-      { url: "/brand/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/favicon.png", sizes: "64x64", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
     ],
-    apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,
-    title: "أوضتي",
+    title: "سكني",
     statusBarStyle: "default",
   },
 };
