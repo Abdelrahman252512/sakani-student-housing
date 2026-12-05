@@ -64,7 +64,7 @@ const ADDITIONAL_UNIVERSITIES = [
   "المعهد العالى للاداره والحاسب الالى براس البر 51",
 ];
 export const DEFAULT_SETTINGS: SakaniSettings = {
-  commissionPct: 0, serviceFeePct: 0, siteName: "سكني",
+  commissionPct: 0, serviceFeePct: 0, siteName: "أوضتي",
   announcement: "",
   freeCancelDays: 0, partialCancelDays: 0, partialRefundPct: 0,
   paymentMode: "disabled", supportEmail: "", maintenance: false, commissionPayNumber: "",
