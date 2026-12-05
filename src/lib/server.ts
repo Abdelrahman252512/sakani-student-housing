@@ -51,10 +51,11 @@ export async function notify(userId: number, title: string, body: string, type =
 export async function audit(actor: { id?: number; name?: string } | null, action: string, target: string, details = "") {
   await db.insert(auditLogs).values({ actorId: actor?.id ?? null, actorName: actor?.name || "system", action, target, details });
 }
+export const COMMISSION_FALLBACK_PCT = 5;
 export type SakaniSettings = {
   commissionPct: number; serviceFeePct: number; siteName: string; announcement: string;
   freeCancelDays: number; partialCancelDays: number; partialRefundPct: number;
-  paymentMode: string; supportEmail: string; maintenance: boolean;
+  paymentMode: string; supportEmail: string; maintenance: boolean; commissionPayNumber: string;
   cities: string[]; universities: string[]; amenities: string[];
 };
 const UNIVERSITY_OPTIONS_VERSION = "2026-10-26-v1";
@@ -66,7 +67,7 @@ export const DEFAULT_SETTINGS: SakaniSettings = {
   commissionPct: 0, serviceFeePct: 0, siteName: "سكني",
   announcement: "",
   freeCancelDays: 0, partialCancelDays: 0, partialRefundPct: 0,
-  paymentMode: "disabled", supportEmail: "", maintenance: false,
+  paymentMode: "disabled", supportEmail: "", maintenance: false, commissionPayNumber: "",
   cities: ["دمياط", "دمياط الجديدة", "رأس البر", "كفر سعد", "فارسكور"],
   universities: ["جامعة دمياط", "جامعة حورس", "المعهد العالي للهندسة بدمياط الجديدة", "كلية طب الأسنان – حورس", ...ADDITIONAL_UNIVERSITIES],
   amenities: ["واي فاي سريع", "تكييف", "حمام خاص", "مطبخ مجهز", "غسالة", "مكتب مذاكرة", "ثلاجة", "سخان", "أمن ٢٤ ساعة", "تنظيف أسبوعي", "مصعد", "بلكونة", "قريب من المواصلات", "مفروش بالكامل"],
