@@ -12,7 +12,7 @@ async function enrich(list: typeof bookings.$inferSelect[]) {
   const [props, uns, us, pays] = await Promise.all([
     db.select().from(properties).where(inArray(properties.id, [...new Set(list.map(x => x.propertyId))])),
     db.select().from(units).where(inArray(units.id, [...new Set(list.map(x => x.unitId))])),
-    db.select({ id: users.id, name: users.name, phone: users.phone, email: users.email, university: users.university }).from(users).where(inArray(users.id, [...new Set([...list.map(x => x.studentId), ...list.map(x => x.ownerId)])])),
+    db.select({ id: users.id, name: users.name, email: users.email, university: users.university }).from(users).where(inArray(users.id, [...new Set([...list.map(x => x.studentId), ...list.map(x => x.ownerId)])])),
     db.select().from(payments).where(inArray(payments.bookingId, list.map(x => x.id))),
   ]);
   return list.map(b => ({ ...b, property: props.find(p => p.id === b.propertyId), unit: uns.find(u => u.id === b.unitId), student: us.find(u => u.id === b.studentId), owner: us.find(u => u.id === b.ownerId), payments: pays.filter(p => p.bookingId === b.id && p.provider !== "sandbox") }));
@@ -91,7 +91,7 @@ export async function PATCH(req: Request) {
       const pct = settings.commissionPct > 0 ? settings.commissionPct : COMMISSION_FALLBACK_PCT;
       const commission = { pct, amount: Math.round(((bk.rentSubtotal - bk.discount) * pct) / 100), paid: false, paidAt: null as string | null };
       const [nb] = await db.update(bookings).set({ snapshot: { ...(bk.snapshot || {}), commission }, status: "confirmed", history: push("confirmed", "قبل المالك الطلب — الاتفاق على الدفع بين الطالب والمالك خارج الموقع") }).where(eq(bookings.id, bk.id)).returning();
-      await notify(bk.studentId, "المالك وافق على طلبك", `حجز ${bk.code} وافق عليه المالك. تواصل مع المالك على رقمه أو واتساب للاتفاق على الدفع.`, "booking");
+      await notify(bk.studentId, "المالك وافق على طلبك", `حجز ${bk.code} وافق عليه المالك. تواصل مع المالك من الرسائل جوه الموقع للاتفاق على الدفع.`, "booking");
       return NextResponse.json({ booking: nb });
     }
     if (b.action === "commission_paid") {
