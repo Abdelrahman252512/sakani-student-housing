@@ -32,7 +32,7 @@ export function PwaInstallButton() {
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(error => {
-        console.error("Awdeti service worker registration failed", error);
+        console.error("Sakani service worker registration failed", error);
       });
     }
 
@@ -56,7 +56,7 @@ export function PwaInstallButton() {
       const { outcome } = await prompt.userChoice;
       if (outcome === "accepted") setInstalled(true);
     } catch (error) {
-      console.error("Awdeti install prompt failed", error);
+      console.error("Sakani install prompt failed", error);
       setShowInstructions(true);
     }
   };
@@ -68,17 +68,17 @@ export function PwaInstallButton() {
           type="button"
           className={btnS + " !px-2 !py-2 sm:!px-3"}
           onClick={install}
-          aria-label="تثبيت تطبيق أوضتي"
-          title="تثبيت تطبيق أوضتي"
+          aria-label="تثبيت تطبيق سكني"
+          title="تثبيت تطبيق سكني"
         >
           <Download size={18} />
           <span className="hidden sm:inline">تثبيت التطبيق</span>
         </button>
       )}
       {showInstructions && (
-        <Modal title="تثبيت تطبيق أوضتي" onClose={() => setShowInstructions(false)}>
+        <Modal title="تثبيت تطبيق سكني" onClose={() => setShowInstructions(false)}>
           <div className="space-y-4">
-            <img src="/brand/logo.png" alt="أوضتي — سكن طلابي موثّق" className="mx-auto w-56 max-w-full" />
+            <img src="/sakani-logo.png" alt="سكني — سكن طلابي موثّق" className="mx-auto w-56 max-w-full" />
             <div className="rounded-xl bg-mint p-3">
               <h4 className="font-black text-heading">على Android</h4>
               <p className="mt-1 text-sm text-muted leading-relaxed">
