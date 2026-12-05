@@ -41,7 +41,7 @@ export function StudentDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string
       </div>
       <div className="flex flex-col lg:flex-row gap-5 items-start">
         <SideNav tab={tab} setTab={setTab} items={[
-          { id: "bookings", label: "حجوزاتي", icon: CalendarCheck, count: upcoming.filter(b => b.status === "awaiting_payment").length },
+          { id: "bookings", label: "حجوزاتي", icon: CalendarCheck, count: 0 },
           { id: "favorites", label: "المفضلة", icon: Heart },
           { id: "notifications", label: "الإشعارات", icon: Bell, count: notifs.filter(n => !n.isRead).length },
           { id: "profile", label: "بياناتي والأمان", icon: UserRound },
