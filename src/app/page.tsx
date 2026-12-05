@@ -183,6 +183,7 @@ export default function App() {
         <div className="border-t border-white/10"><div className="max-w-7xl mx-auto px-4 py-4 flex flex-wrap gap-2 justify-between text-[12px] text-white/50">
           <span>© ٢٠٢٦ أوضتي — دمياط، مصر.</span>
           <span>الدفع الإلكتروني غير مفعّل حاليًا.</span>
+          <span className="basis-full text-center text-[11px] text-white/40">تم تطويره وإنشائه بواسطة عبد الرحمن عاطف</span>
         </div></div>
       </footer>
 
@@ -780,4 +781,4 @@ function OwnersInfo({ ctx }: { ctx: Ctx }) {
       <button className={btnP + " mt-5"} onClick={start}>ابدأ دلوقتي</button>
     </div>
   </div>;
-                }
+                                                                                                                                                      }
