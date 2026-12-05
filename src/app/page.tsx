@@ -93,7 +93,7 @@ export default function App() {
       <header className="sticky top-0 z-[60] bg-surface/95 backdrop-blur border-b border-line">
         <div className="max-w-7xl mx-auto px-4 h-[68px] flex items-center gap-2">
           <button className="flex items-center gap-2.5 shrink-0" onClick={() => nav({ name: "home" })} aria-label="أوضتي - الرئيسية">
-            <img src="/icon-192.png" alt="" className="w-10 h-10 rounded-2xl object-cover shadow shadow-primary/20" />
+            <img src="/brand/icon-192.png" alt="" className="w-10 h-10 rounded-2xl object-cover shadow shadow-primary/20" />
             <span className="leading-none text-start"><span className="block font-black text-heading text-xl">أوضتي</span><span className="block text-[10px] text-muted font-bold -mt-0.5">سكن طلابي موثّق</span></span>
           </button>
           <nav className="hidden lg:flex items-center gap-1 mx-4" aria-label="التنقل الرئيسي">
@@ -164,7 +164,7 @@ export default function App() {
       <footer className="bg-deep text-white mt-4">
         <div className="max-w-7xl mx-auto px-4 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div>
-            <div className="flex items-center gap-2.5 mb-3"><img src="/icon-192.png" alt="" className="w-10 h-10 rounded-2xl object-cover" /><span className="font-black text-xl">أوضتي</span></div>
+            <div className="flex items-center gap-2.5 mb-3"><img src="/brand/icon-192.png" alt="" className="w-10 h-10 rounded-2xl object-cover" /><span className="font-black text-xl">أوضتي</span></div>
             <p className="text-white/70 text-sm leading-relaxed">منصة السكن الطلابي الموثّق في دمياط ودمياط الجديدة ورأس البر. أسعار واضحة من أول لحظة، وتوثيق حقيقي بالمستندات والمعاينة.</p>
           </div>
           <div><h4 className="font-black mb-3">للطلاب</h4><div className="flex flex-col gap-2 text-sm text-white/70">
@@ -781,4 +781,4 @@ function OwnersInfo({ ctx }: { ctx: Ctx }) {
       <button className={btnP + " mt-5"} onClick={start}>ابدأ دلوقتي</button>
     </div>
   </div>;
-                                                                                                                                                      }
+                                                                   }
