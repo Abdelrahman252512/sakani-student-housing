@@ -69,7 +69,6 @@ export function QuoteBox({ q, settings }: { q: any; settings: any }) {
   );
 }
 
-const waLink = (phone: string) => { const d = String(phone || "").replace(/\D/g, ""); const n = d.startsWith("00") ? d.slice(2) : d.startsWith("20") ? d : d.startsWith("0") ? "2" + d : d; return "https://wa.me/" + n; };
 
 export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any; reload: () => void; perspective: "student" | "owner" | "admin" }) {
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -108,8 +107,8 @@ export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any;
             <span className="text-[11px] bg-soft px-2 py-1 rounded-full font-bold text-muted" dir="ltr">{b.code}</span>
           </div>
           <p className="text-[13px] text-muted mt-1">{b.unit?.name} • {b.guests} {b.guests > 1 ? "أفراد" : "فرد"} • من {fmtDate(b.checkIn)} إلى {fmtDate(b.checkOut)}</p>
-          {perspective !== "student" && <p className="text-[13px] text-muted flex items-center gap-2 mt-1"><Avatar name={b.student?.name || ""} size={22} /> الطالب: <b className="text-ink">{b.student?.name}</b> {b.student?.university && `— ${b.student.university}`} {accepted && b.student?.phone && <span dir="ltr" className="font-bold text-primary">رقمه: {b.student.phone}</span>}</p>}
-          {perspective === "student" && <p className="text-[13px] text-muted mt-1">المالك: <b className="text-ink">{b.owner?.name}</b>{accepted && <> • <span dir="ltr" className="font-bold text-primary">{b.owner?.phone}</span> • العنوان: {b.property?.neighborhood}، {b.property?.city} (التفصيلي مع المالك)</>}</p>}
+          {perspective !== "student" && <p className="text-[13px] text-muted flex items-center gap-2 mt-1"><Avatar name={b.student?.name || ""} size={22} /> الطالب: <b className="text-ink">{b.student?.name}</b> {b.student?.university && `— ${b.student.university}`}</p>}
+          {perspective === "student" && <p className="text-[13px] text-muted mt-1">المالك: <b className="text-ink">{b.owner?.name}</b>{accepted && <> • العنوان: {b.property?.neighborhood}، {b.property?.city} (التفصيلي مع المالك)</>}</p>}
           {b.notes && <p className="text-[13px] bg-soft rounded-lg px-3 py-2 mt-2 text-muted">📝 {b.notes}</p>}
           <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2.5 text-[13px]">
             <span>الإجمالي: <b className="text-primary">{egp(b.total)}</b></span>
@@ -128,7 +127,6 @@ export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any;
         </div>
       </div>
       <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-line">
-        {perspective === "student" && accepted && b.owner?.phone && <a className={btnP} href={waLink(b.owner.phone)} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> تواصل مع المالك على واتساب</a>}
         {perspective === "student" && accepted && <p className="w-full text-[12px] text-muted">اتفق مع المالك على الدفع بينكم خارج الموقع. التواريخ محجوزة لك لحد ما أحدكم يلغي.</p>}
         {perspective === "student" && b.status === "completed" && <button className={btnP} onClick={() => setReviewOpen(true)}><Star size={16} /> قيّم إقامتك</button>}
         {perspective === "owner" && b.status === "pending_owner" && <><button className={btnP} disabled={busy} onClick={() => act("accept")}><CheckCircle2 size={16} /> قبول الطلب</button><button className={btnD} disabled={busy} onClick={() => act("reject", { reason: "غير متاح في التواريخ دي" })}><XCircle size={16} /> رفض</button></>}
