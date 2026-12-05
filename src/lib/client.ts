@@ -20,8 +20,8 @@ export const addDays = (base: string, days: number) => { const d = new Date(base
 
 export const BOOKING_STATUS: Record<string, { ar: string; cls: string }> = {
   pending_owner: { ar: "بانتظار موافقة المالك", cls: "bg-amber-100 text-amber-800" },
-  awaiting_payment: { ar: "بانتظار تفعيل الدفع", cls: "bg-blue-100 text-blue-800" },
-  confirmed: { ar: "مؤكد ✅", cls: "bg-emerald-100 text-emerald-800" },
+  awaiting_payment: { ar: "مقبول ✅", cls: "bg-emerald-100 text-emerald-800" },
+  confirmed: { ar: "مقبول ✅", cls: "bg-emerald-100 text-emerald-800" },
   rejected: { ar: "مرفوض", cls: "bg-red-100 text-red-700" },
   cancelled: { ar: "ملغي", cls: "bg-slate-200 text-slate-600" },
   refunded: { ar: "مسترد بالكامل", cls: "bg-violet-100 text-violet-800" },

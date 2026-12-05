@@ -1,8 +1,8 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { Heart, MapPin, BedDouble, Star, Eye, CreditCard, MessageCircle, XCircle, CheckCircle2, Flag, Scale } from "lucide-react";
+import { Heart, MapPin, BedDouble, Star, Eye, MessageCircle, XCircle, CheckCircle2, Flag, Scale } from "lucide-react";
 import { useRef, useState } from "react";
-import { Ctx, egp, fmtDate, BOOKING_STATUS, PAY_STATUS, patch, post } from "@/lib/client";
+import { Ctx, egp, fmtDate, BOOKING_STATUS, patch, post } from "@/lib/client";
 import { btnP, btnS, btnD, VerifiedBadge, Modal, Field, inp, Stars, Avatar, ConfirmBtn } from "./ui";
 import { trackEvent, trackBookingOutcome, type BookingOutcomeAction } from "@/lib/analytics";
 
@@ -63,28 +63,15 @@ export function QuoteBox({ q, settings }: { q: any; settings: any }) {
       <Row l="التأمين المسجّل للسكن" v={q.depositAmount} />
       <div className="border-t border-primary/15 pt-2 space-y-2">
         <Row l="إجمالي التكلفة المقدّرة" v={q.total} bold />
-        <Row l="المبلغ المتوقع عند تفعيل الدفع" v={q.payableNow} bold />
         {q.remaining > 0 && <p className="text-xs text-muted">المتبقي التقديري {egp(q.remaining)} عن مدة الإقامة.</p>}
       </div>
     </div>
   );
 }
 
-export function PayModal({ onClose }: { onClose: () => void }) {
-  return (
-    <Modal title="الدفع الإلكتروني غير مفعّل" onClose={onClose}>
-      <div className="space-y-4">
-        <p className="text-sm text-muted leading-relaxed">
-          لا يمكن إتمام الدفع أو تأكيد الحجز إلكترونيًا حاليًا. لا تُدخل بيانات بطاقة أو محفظة في الموقع.
-        </p>
-        <button className={btnP + " w-full"} onClick={onClose}>إغلاق</button>
-      </div>
-    </Modal>
-  );
-}
+const waLink = (phone: string) => { const d = String(phone || "").replace(/\D/g, ""); const n = d.startsWith("00") ? d.slice(2) : d.startsWith("20") ? d : d.startsWith("0") ? "2" + d : d; return "https://wa.me/" + n; };
 
 export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any; reload: () => void; perspective: "student" | "owner" | "admin" }) {
-  const [payOpen, setPayOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [rating, setRating] = useState(5); const [rtext, setRtext] = useState("");
   const [busy, setBusy] = useState(false);
@@ -94,19 +81,20 @@ export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any;
     acting.current = true;
     setBusy(true);
     try {
-      const update = () => action === "confirm"
-        ? post("/api/bookings", { bookingId: b.id, action: "pay", ...extra })
-        : patch("/api/bookings", { bookingId: b.id, action, ...extra });
+      const update = () => patch("/api/bookings", { bookingId: b.id, action, ...extra });
       const r = await trackBookingOutcome(action, perspective, update);
       ctx.toast(action === "cancel" ? (r.note || "تم إلغاء الحجز؛ لا يُنفّذ الموقع استردادًا إلكترونيًا.") : "تم التنفيذ ✅");
       reload();
     }
     catch (e: any) { ctx.toast(e.message, "err"); } finally { acting.current = false; setBusy(false); }
   };
+  const commission = (b.snapshot as any)?.commission;
+  const markPaid = async () => { try { await patch("/api/bookings", { bookingId: b.id, action: "commission_paid" }); ctx.toast("تم تسجيل دفع العمولة ✅"); reload(); } catch (e: any) { ctx.toast(e.message, "err"); } };
   const message = async () => {
     try { const r = await post("/api/social", { action: "start_conversation", propertyId: b.propertyId }); ctx.nav({ name: "messages", id: r.conversation.id }); }
     catch (e: any) { ctx.toast(e.message, "err"); }
   };
+  const accepted = b.status === "confirmed" || b.status === "awaiting_payment";
   const st = BOOKING_STATUS[b.status] || { ar: b.status, cls: "bg-soft" };
   return (
     <div className="bg-surface rounded-2xl border border-line p-4 sm:p-5">
@@ -120,31 +108,35 @@ export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any;
             <span className="text-[11px] bg-soft px-2 py-1 rounded-full font-bold text-muted" dir="ltr">{b.code}</span>
           </div>
           <p className="text-[13px] text-muted mt-1">{b.unit?.name} • {b.guests} {b.guests > 1 ? "أفراد" : "فرد"} • من {fmtDate(b.checkIn)} إلى {fmtDate(b.checkOut)}</p>
-          {perspective !== "student" && <p className="text-[13px] text-muted flex items-center gap-2 mt-1"><Avatar name={b.student?.name || ""} size={22} /> الطالب: <b className="text-ink">{b.student?.name}</b> {b.student?.university && `— ${b.student.university}`} {b.status === "confirmed" && <span dir="ltr" className="font-bold text-primary">{b.student?.phone}</span>}</p>}
-          {perspective === "student" && <p className="text-[13px] text-muted mt-1">المالك: <b className="text-ink">{b.owner?.name}</b>{b.status === "confirmed" && <> • <span dir="ltr" className="font-bold text-primary">{b.owner?.phone}</span> • العنوان: {b.property?.neighborhood}، {b.property?.city} (التفصيلي مع المالك)</>}</p>}
+          {perspective !== "student" && <p className="text-[13px] text-muted flex items-center gap-2 mt-1"><Avatar name={b.student?.name || ""} size={22} /> الطالب: <b className="text-ink">{b.student?.name}</b> {b.student?.university && `— ${b.student.university}`} {accepted && b.student?.phone && <span dir="ltr" className="font-bold text-primary">رقمه: {b.student.phone}</span>}</p>}
+          {perspective === "student" && <p className="text-[13px] text-muted mt-1">المالك: <b className="text-ink">{b.owner?.name}</b>{accepted && <> • <span dir="ltr" className="font-bold text-primary">{b.owner?.phone}</span> • العنوان: {b.property?.neighborhood}، {b.property?.city} (التفصيلي مع المالك)</>}</p>}
           {b.notes && <p className="text-[13px] bg-soft rounded-lg px-3 py-2 mt-2 text-muted">📝 {b.notes}</p>}
           <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2.5 text-[13px]">
             <span>الإجمالي: <b className="text-primary">{egp(b.total)}</b></span>
-            <span>الدفعة الأولى: <b>{egp(b.payableNow)}</b></span>
             <span>التأمين: <b>{egp(b.depositAmount)}</b></span>
             {b.refundAmount > 0 && <span className="text-violet-700">المسترد: <b>{egp(b.refundAmount)}</b></span>}
           </div>
-          {b.payments?.length > 0 && <div className="mt-2 space-y-1">{b.payments.map((p: any) => <p key={p.id} className="text-[11px] text-muted flex gap-2"><CreditCard size={13} /> {egp(Math.abs(p.amount))} — {PAY_STATUS[p.status] || p.status} <span dir="ltr">{p.ref}</span></p>)}</div>}
+          {perspective === "owner" && accepted && commission && <div className="mt-2.5 rounded-xl bg-amber-50 border border-amber-200 p-3 text-[13px] space-y-1">
+            <p className="font-black text-heading">عمولة المنصة ({commission.pct}٪ من الإيجار): <span className="text-primary">{egp(commission.amount)}</span> <span className={`ms-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${commission.paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{commission.paid ? "مدفوعة" : "مستحقة"}</span></p>
+            <p className="text-muted">طريقة الدفع: إنستاباي — {b.commissionPayNumber ? <b dir="ltr" className="text-ink">{b.commissionPayNumber}</b> : "هيتم إضافة الرقم قريبًا"}</p>
+            {!commission.paid && <button className={btnS} onClick={markPaid}>تم دفع العمولة</button>}
+            <p className="text-[11px] text-muted">الحجز مقبول سواء دفعت العمولة الآن أو لاحقًا.</p>
+          </div>}
           <details className="mt-2"><summary className="text-xs text-primary font-bold cursor-pointer">سجل حالة الحجز</summary>
             <div className="mt-1.5 space-y-1 border-s-2 border-mint ps-3">{(b.history || []).map((h: any, i: number) => <p key={i} className="text-[11px] text-muted"><b className="text-heading">{BOOKING_STATUS[h.status]?.ar || h.status}</b> — {h.by} • {new Date(h.at).toLocaleDateString("ar-EG")}{h.note ? ` • ${h.note}` : ""}</p>)}</div>
           </details>
         </div>
       </div>
       <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-line">
-        {perspective === "student" && b.status === "awaiting_payment" && <button className={btnS} onClick={() => setPayOpen(true)}><CreditCard size={16} /> حالة الدفع</button>}
+        {perspective === "student" && accepted && b.owner?.phone && <a className={btnP} href={waLink(b.owner.phone)} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> تواصل مع المالك على واتساب</a>}
+        {perspective === "student" && accepted && <p className="w-full text-[12px] text-muted">اتفق مع المالك على الدفع بينكم خارج الموقع. التواريخ محجوزة لك لحد ما أحدكم يلغي.</p>}
         {perspective === "student" && b.status === "completed" && <button className={btnP} onClick={() => setReviewOpen(true)}><Star size={16} /> قيّم إقامتك</button>}
         {perspective === "owner" && b.status === "pending_owner" && <><button className={btnP} disabled={busy} onClick={() => act("accept")}><CheckCircle2 size={16} /> قبول الطلب</button><button className={btnD} disabled={busy} onClick={() => act("reject", { reason: "غير متاح في التواريخ دي" })}><XCircle size={16} /> رفض</button></>}
-        {(perspective === "owner" || perspective === "admin") && b.status === "confirmed" && <button className={btnS} disabled={busy} onClick={() => act("complete")}>إنهاء الإقامة (اكتملت)</button>}
+        {(perspective === "owner" || perspective === "admin") && accepted && <button className={btnS} disabled={busy} onClick={() => act("complete")}>إنهاء الإقامة (اكتملت)</button>}
         {["pending_owner", "awaiting_payment", "confirmed"].includes(b.status) && <ConfirmBtn label="إلغاء الحجز" className={btnS + " !text-red-600 !border-red-200 hover:!border-red-400"} confirmLabel="اضغط تاني لتأكيد الإلغاء" onConfirm={() => act("cancel", { reason: "إلغاء من " + (perspective === "student" ? "الطالب" : "المالك") })} />}
         <button className={btnS} onClick={message}><MessageCircle size={16} /> مراسلة</button>
         {perspective === "student" && <button className={btnS} onClick={async () => { try { await post("/api/social", { action: "report", propertyId: b.propertyId, reason: "مشكلة في حجز " + b.code, details: prompt("اكتب تفاصيل البلاغ للإدارة:") || "" }); ctx.toast("وصل بلاغك للإدارة وهيتراجع"); } catch (e: any) { ctx.toast(e.message, "err"); } }}><Flag size={15} /> إبلاغ</button>}
       </div>
-      {payOpen && <PayModal onClose={() => setPayOpen(false)} />}
       {reviewOpen && <Modal title="قيّم إقامتك" onClose={() => setReviewOpen(false)}>
         <div className="space-y-4">
           <Field label="التقييم"><Stars v={rating} set={setRating} size={30} /></Field>

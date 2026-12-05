@@ -13,6 +13,7 @@ const MODULES = [
   { id: "listings", label: "العقارات والوحدات", icon: Building2 },
   { id: "verification", label: "مركز التوثيق", icon: ShieldCheck },
   { id: "bookings", label: "الحجوزات", icon: CalendarCheck },
+  { id: "commissions", label: "العمولات", icon: CreditCard },
   { id: "payments", label: "المدفوعات والاسترداد", icon: CreditCard },
   { id: "roommates", label: "مطابقة شركاء السكن", icon: HeartHandshake },
   { id: "support", label: "تذاكر الدعم", icon: LifeBuoy },
@@ -132,6 +133,10 @@ export function AdminView({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
               </div>}
             </div>))}</div>)}
           {tab === "bookings" && <AdminBookings ctx={ctx} />}
+          {tab === "commissions" && <div className={card + " overflow-x-auto"}><table className="w-full min-w-[560px]">
+            <thead className="bg-soft border-b border-line"><tr><th className={th}>الحجز</th><th className={th}>المالك</th><th className={th}>المبلغ</th><th className={th}>الحالة</th></tr></thead>
+            <tbody>{d.bookings.filter((b: any) => b.snapshot?.commission).map((b: any) => { const c = b.snapshot.commission; return <tr key={b.id} className="border-b border-line/60"><td className={td} dir="ltr" style={{ textAlign: "right" }}>{b.code}</td><td className={td}>{nameOf(b.ownerId)}</td><td className={td + " font-bold"}>{egp(c.amount)}</td><td className={td}><span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${c.paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{c.paid ? "مدفوعة" : "غير مدفوعة"}</span></td></tr>; })}</tbody></table>
+            {!d.bookings.some((b: any) => b.snapshot?.commission) && <p className="p-4 text-sm text-muted">لا توجد عمولات بعد. تظهر هنا بعد ما المالك يقبل أي طلب.</p>}</div>}
           {tab === "payments" && <div className={card + " overflow-x-auto"}><table className="w-full min-w-[700px]">
             <thead className="bg-soft border-b border-line"><tr><th className={th}>المرجع</th><th className={th}>الحجز</th><th className={th}>المستخدم</th><th className={th}>المبلغ</th><th className={th}>الطريقة / المزود</th><th className={th}>الحالة</th><th className={th}>التاريخ</th></tr></thead>
             <tbody>{d.payments.map((p: any) => <tr key={p.id} className="border-b border-line/60"><td className={td} dir="ltr" style={{ textAlign: "right" }}>{p.ref}</td><td className={td}>{d.bookings.find((b: any) => b.id === p.bookingId)?.code || p.bookingId}</td><td className={td}>{nameOf(p.userId)}</td><td className={td + (p.amount < 0 ? " text-violet-700 font-bold" : " font-bold")}>{egp(p.amount)}</td><td className={td}>{p.method} ({p.provider})</td><td className={td}>{PAY_STATUS[p.status] || p.status}</td><td className={td}>{fmtTime(p.createdAt)}</td></tr>)}</tbody></table>
@@ -221,7 +226,7 @@ function FaqRow({ f, act }: any) {
 function SettingsAdmin({ settings, act }: any) {
   const [s, setS] = useState<any>({ ...settings, citiesTxt: (settings.cities || []).join("، "), unisTxt: (settings.universities || []).join("\n"), amenitiesTxt: (settings.amenities || []).join("، ") });
   const save = () => act({ action: "settings_save", settings: {
-    commissionPct: Number(s.commissionPct), serviceFeePct: Number(s.serviceFeePct),
+    commissionPayNumber: String(s.commissionPayNumber || "").trim(), commissionPct: Number(s.commissionPct), serviceFeePct: Number(s.serviceFeePct),
     siteName: s.siteName, supportEmail: s.supportEmail, announcement: s.announcement,
     cities: s.citiesTxt.split(/[،,]/).map((x: string) => x.trim()).filter(Boolean),
     universities: s.unisTxt.split("\n").map((x: string) => x.trim()).filter(Boolean),
@@ -232,6 +237,7 @@ function SettingsAdmin({ settings, act }: any) {
     <div className="grid sm:grid-cols-3 gap-4">
       <Field label="عمولة المنصة من المالك (٪)" hint="تنطبق على الحجوزات الجديدة فقط"><input type="number" min={0} max={30} className={inp} value={s.commissionPct} onChange={e => setS({ ...s, commissionPct: e.target.value })} /></Field>
       <Field label="رسوم خدمة الطالب (٪)"><input type="number" min={0} max={20} className={inp} value={s.serviceFeePct} onChange={e => setS({ ...s, serviceFeePct: e.target.value })} /></Field>
+      <Field label="رقم إنستاباي لتحصيل العمولة" hint="يظهر للمالك بعد قبول الحجز"><input className={inp} dir="ltr" style={{ textAlign: "right" }} value={s.commissionPayNumber || ""} onChange={e => setS({ ...s, commissionPayNumber: e.target.value })} /></Field>
       <Field label="وضع الدفع"><input className={inp} value="غير مفعّل" readOnly /><span className="text-xs text-muted">لا يمكن تفعيله قبل ربط بوابة دفع فعلية.</span></Field>
     </div>
     <p className="rounded-xl bg-amber-50 text-amber-900 border border-amber-200 p-3 text-sm">سياسة الإلغاء والاسترداد عبر الموقع غير مفعّلة؛ لا يُنفّذ الموقع أي استرداد إلكتروني.</p>

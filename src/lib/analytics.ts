@@ -107,7 +107,7 @@ export type BookingOutcomeAction = "accept" | "reject" | "cancel" | "complete" |
 export type BookingActorRole = "student" | "owner" | "admin";
 
 const BOOKING_OUTCOME_STATUSES: Record<BookingOutcomeAction, string> = {
-  accept: "awaiting_payment",
+  accept: "confirmed",
   reject: "rejected",
   cancel: "cancelled",
   complete: "completed",

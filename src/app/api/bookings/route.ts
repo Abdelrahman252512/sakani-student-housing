@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { bookings, properties, units, users, payments } from "@/db/schema";
 import { eq, desc, inArray } from "drizzle-orm";
-import { currentUser, getSettings, quote, notify, audit, bookingCode } from "@/lib/server";
+import { currentUser, getSettings, quote, notify, audit, bookingCode, COMMISSION_FALLBACK_PCT } from "@/lib/server";
 
 const ACTIVE = ["pending_owner", "awaiting_payment", "confirmed"];
 const overlap = (aIn: string, aOut: string, bIn: string, bOut: string) => aIn < bOut && bIn < aOut;
@@ -25,7 +25,9 @@ export async function GET() {
   if (me.role === "admin") list = await db.select().from(bookings).orderBy(desc(bookings.createdAt)).limit(200);
   else if (me.role === "owner") list = await db.select().from(bookings).where(eq(bookings.ownerId, me.id)).orderBy(desc(bookings.createdAt));
   else list = await db.select().from(bookings).where(eq(bookings.studentId, me.id)).orderBy(desc(bookings.createdAt));
-  return NextResponse.json({ bookings: await enrich(list) });
+  const out = await enrich(list);
+  const payNo = me.role === "student" ? "" : (await getSettings()).commissionPayNumber || "";
+  return NextResponse.json({ bookings: out.map(x => ({ ...x, commissionPayNumber: payNo })) });
 }
 
 export async function POST(req: Request) {
@@ -39,12 +41,6 @@ export async function POST(req: Request) {
       if (!u) return NextResponse.json({ error: "الوحدة غير موجودة" }, { status: 404 });
       const q = quote({ monthlyPrice: u.monthlyPrice, deposit: u.deposit, cleaningFee: u.cleaningFee, semesterDiscountPct: u.semesterDiscountPct, checkIn: b.checkIn, checkOut: b.checkOut, serviceFeePct: settings.serviceFeePct, commissionPct: settings.commissionPct });
       return NextResponse.json({ quote: q });
-    }
-    if (b.action === "pay") {
-      return NextResponse.json(
-        { error: "الدفع الإلكتروني غير مفعّل حاليًا. لا ترسل بيانات بطاقتك عبر الموقع." },
-        { status: 503 },
-      );
     }
     // create booking
     if (me.role === "admin") return NextResponse.json({ error: "حساب الإدارة لا يحجز" }, { status: 403 });
@@ -91,8 +87,20 @@ export async function PATCH(req: Request) {
     if (b.action === "accept") {
       if (bk.ownerId !== me.id) return NextResponse.json({ error: "فقط مالك السكن يقبل الطلب" }, { status: 403 });
       if (bk.status !== "pending_owner") return NextResponse.json({ error: "الحجز ليس بانتظار موافقتك" }, { status: 400 });
-      const [nb] = await db.update(bookings).set({ status: "awaiting_payment", history: push("awaiting_payment", "قبل المالك الطلب — الدفع الإلكتروني غير مفعّل") }).where(eq(bookings.id, bk.id)).returning();
-      await notify(bk.studentId, "المالك وافق على طلبك", `حجز ${bk.code} وافق عليه المالك. الدفع الإلكتروني غير مفعّل، لذلك لم يتأكد الحجز ماليًا.`, "booking");
+      const settings = await getSettings();
+      const pct = settings.commissionPct > 0 ? settings.commissionPct : COMMISSION_FALLBACK_PCT;
+      const commission = { pct, amount: Math.round(((bk.rentSubtotal - bk.discount) * pct) / 100), paid: false, paidAt: null as string | null };
+      const [nb] = await db.update(bookings).set({ snapshot: { ...(bk.snapshot || {}), commission }, status: "confirmed", history: push("confirmed", "قبل المالك الطلب — الاتفاق على الدفع بين الطالب والمالك خارج الموقع") }).where(eq(bookings.id, bk.id)).returning();
+      await notify(bk.studentId, "المالك وافق على طلبك", `حجز ${bk.code} وافق عليه المالك. تواصل مع المالك على رقمه أو واتساب للاتفاق على الدفع.`, "booking");
+      return NextResponse.json({ booking: nb });
+    }
+    if (b.action === "commission_paid") {
+      if (bk.ownerId !== me.id) return NextResponse.json({ error: "فقط مالك السكن يسجّل دفع العمولة" }, { status: 403 });
+      const c = (bk.snapshot as any)?.commission;
+      if (!c) return NextResponse.json({ error: "لا توجد عمولة على هذا الحجز" }, { status: 400 });
+      if (c.paid) return NextResponse.json({ booking: bk });
+      const [nb] = await db.update(bookings).set({ snapshot: { ...(bk.snapshot || {}), commission: { ...c, paid: true, paidAt: new Date().toISOString() } }, history: push(bk.status, "سجّل المالك دفع عمولة المنصة") }).where(eq(bookings.id, bk.id)).returning();
+      await audit(me, "booking.commission_paid", `booking:${bk.id}`, `amount=${c.amount}`);
       return NextResponse.json({ booking: nb });
     }
     if (b.action === "reject") {
@@ -105,20 +113,15 @@ export async function PATCH(req: Request) {
     if (b.action === "cancel") {
       if (bk.studentId !== me.id && bk.ownerId !== me.id && me.role !== "admin") return NextResponse.json({ error: "غير مصرح" }, { status: 403 });
       if (["cancelled", "refunded", "completed", "rejected"].includes(bk.status)) return NextResponse.json({ error: "الحجز منتهي أصلًا" }, { status: 400 });
-      const paid = (await db.select().from(payments).where(eq(payments.bookingId, bk.id)))
-        .filter(p => p.provider !== "sandbox" && p.status === "succeeded")
-        .reduce((a, p) => a + p.amount, 0);
-      const note = paid > 0
-        ? "تم إلغاء الحجز؛ لم ينفذ الموقع استردادًا إلكترونيًا لأن بوابة الدفع غير مفعّلة."
-        : "تم إلغاء الحجز قبل أي دفعة إلكترونية.";
+      const note = "تم إلغاء الحجز وفُتحت التواريخ من جديد.";
       const [nb] = await db.update(bookings).set({ status: "cancelled", refundAmount: 0, cancelReason: String(b.reason || ""), history: push("cancelled", note) }).where(eq(bookings.id, bk.id)).returning();
       await notify(bk.studentId === me.id ? bk.ownerId : bk.studentId, "تم إلغاء حجز", `حجز ${bk.code} اتلغى. ${note}`, "booking");
-      await audit(me, "booking.cancel", `booking:${bk.id}`, `cancelled; paid=${paid}`);
+      await audit(me, "booking.cancel", `booking:${bk.id}`, "cancelled");
       return NextResponse.json({ booking: nb, refund: 0, refundAvailable: false, note });
     }
     if (b.action === "complete") {
       if (me.role !== "admin" && bk.ownerId !== me.id) return NextResponse.json({ error: "غير مصرح" }, { status: 403 });
-      if (bk.status !== "confirmed") return NextResponse.json({ error: "فقط الحجوزات المؤكدة تُستكمل" }, { status: 400 });
+      if (!["confirmed", "awaiting_payment"].includes(bk.status)) return NextResponse.json({ error: "فقط الحجوزات المقبولة تُستكمل" }, { status: 400 });
       const [nb] = await db.update(bookings).set({ status: "completed", history: push("completed", "انتهت الإقامة — التأمين يُرد بعد المعاينة") }).where(eq(bookings.id, bk.id)).returning();
       await notify(bk.studentId, "إقامتك انتهت — قيّم تجربتك", "دلوقتي تقدر تقيّم السكن وتساعد طلاب غيرك", "review");
       return NextResponse.json({ booking: nb });
