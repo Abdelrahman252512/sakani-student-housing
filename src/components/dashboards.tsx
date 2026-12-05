@@ -147,7 +147,7 @@ export function OwnerDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
               <div className="space-y-4">
                 <form className={card + " p-5 space-y-4"} onSubmit={async e => { e.preventDefault(); try { await post("/api/social", { action: "verification_submit", ...verForm, propertyId: verForm.propertyId || undefined }); ctx.toast("تم إرسال طلب التوثيق للإدارة ✅"); setVerForm({ type: "ملكية العقار", evidenceNote: "", documentName: "", propertyId: "" }); load(); } catch (err: any) { ctx.toast(err.message, "err"); } }}>
                   <h3 className="font-black text-heading flex items-center gap-2"><FileCheck2 className="text-primary" /> تقديم مستندات توثيق</h3>
-                  <p className="text-[13px] text-muted">التوثيق بيتم بمراجعة بشرية من فريق أوضتي — الشارة لا تظهر إلا بعد اعتماد حقيقي مسجل. المستندات تُحفظ بشكل خاص ولا تظهر للطلاب.</p>
+                  <p className="text-[13px] text-muted">التوثيق بيتم بمراجعة بشرية من فريق سكني — الشارة لا تظهر إلا بعد اعتماد حقيقي مسجل. المستندات تُحفظ بشكل خاص ولا تظهر للطلاب.</p>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <Field label="نوع التوثيق"><select className={inp} value={verForm.type} onChange={e => setVerForm({ ...verForm, type: e.target.value })}><option>ملكية العقار</option><option>هوية المالك</option><option>حق التأجير من الباطن</option><option>معاينة ميدانية</option></select></Field>
                     <Field label="السكن المرتبط (اختياري)"><select className={inp} value={verForm.propertyId} onChange={e => setVerForm({ ...verForm, propertyId: e.target.value })}><option value="">توثيق حسابي الشخصي</option>{props.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</select></Field>
