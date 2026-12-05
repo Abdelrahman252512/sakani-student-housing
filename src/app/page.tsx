@@ -92,9 +92,9 @@ export default function App() {
       {/* header */}
       <header className="sticky top-0 z-[60] bg-surface/95 backdrop-blur border-b border-line">
         <div className="max-w-7xl mx-auto px-4 h-[68px] flex items-center gap-2">
-          <button className="flex items-center gap-2.5 shrink-0" onClick={() => nav({ name: "home" })} aria-label="أوضتي - الرئيسية">
-            <img src="/brand/icon-192.png" alt="" className="w-10 h-10 rounded-2xl object-cover shadow shadow-primary/20" />
-            <span className="leading-none text-start"><span className="block font-black text-heading text-xl">أوضتي</span><span className="block text-[10px] text-muted font-bold -mt-0.5">سكن طلابي موثّق</span></span>
+          <button className="flex items-center gap-2.5 shrink-0" onClick={() => nav({ name: "home" })} aria-label="سكني - الرئيسية">
+            <img src="/icon-192.png" alt="" className="w-10 h-10 rounded-2xl object-cover shadow shadow-primary/20" />
+            <span className="leading-none text-start"><span className="block font-black text-heading text-xl">سكني</span><span className="block text-[10px] text-muted font-bold -mt-0.5">سكن طلابي موثّق</span></span>
           </button>
           <nav className="hidden lg:flex items-center gap-1 mx-4" aria-label="التنقل الرئيسي">
             {navLink({ name: "search" }, "ابحث عن سكن")}
@@ -164,7 +164,7 @@ export default function App() {
       <footer className="bg-deep text-white mt-4">
         <div className="max-w-7xl mx-auto px-4 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div>
-            <div className="flex items-center gap-2.5 mb-3"><img src="/brand/icon-192.png" alt="" className="w-10 h-10 rounded-2xl object-cover" /><span className="font-black text-xl">أوضتي</span></div>
+            <div className="flex items-center gap-2.5 mb-3"><img src="/icon-192.png" alt="" className="w-10 h-10 rounded-2xl object-cover" /><span className="font-black text-xl">سكني</span></div>
             <p className="text-white/70 text-sm leading-relaxed">منصة السكن الطلابي الموثّق في دمياط ودمياط الجديدة ورأس البر. أسعار واضحة من أول لحظة، وتوثيق حقيقي بالمستندات والمعاينة.</p>
           </div>
           <div><h4 className="font-black mb-3">للطلاب</h4><div className="flex flex-col gap-2 text-sm text-white/70">
@@ -181,7 +181,7 @@ export default function App() {
             <p>تفاصيل الأسعار تُحفظ مع طلب الحجز</p>{settings?.supportEmail && <p dir="ltr" style={{ textAlign: "right" }}>{settings.supportEmail}</p>}</div></div>
         </div>
         <div className="border-t border-white/10"><div className="max-w-7xl mx-auto px-4 py-4 flex flex-wrap gap-2 justify-between text-[12px] text-white/50">
-          <span>© ٢٠٢٦ أوضتي — دمياط، مصر.</span>
+          <span>© ٢٠٢٦ سكني — دمياط، مصر.</span>
           <span>الدفع الإلكتروني غير مفعّل حاليًا.</span>
           <span className="basis-full text-center text-[11px] text-white/40">تم تطويره وإنشائه بواسطة عبد الرحمن عاطف</span>
         </div></div>
@@ -234,7 +234,7 @@ function AuthModal({ ctx, mode, setMode, onClose, initialRole = "student" }: any
     try {
       const r = await post("/api/auth", mode === "login" ? { action: "login", email: f.email, password: f.password } : { action: "register", ...f });
       trackEvent(mode === "login" ? "sign_in_completed" : "sign_up_completed", { role: r.user.role });
-      ctx.setUser(r.user); ctx.toast(mode === "login" ? `أهلًا بعودتك ${r.user.name} 👋` : "تم إنشاء حسابك، أهلًا بيك في أوضتي 🎉");
+      ctx.setUser(r.user); ctx.toast(mode === "login" ? `أهلًا بعودتك ${r.user.name} 👋` : "تم إنشاء حسابك، أهلًا بيك في سكني 🎉");
       onClose(); ctx.nav(r.user.role === "admin" ? { name: "admin" } : r.user.role === "owner" ? { name: "owner" } : { name: "search" });
     } catch (err: any) { ctx.toast(err.message, "err"); } finally { setBusy(false); }
   };
@@ -368,7 +368,7 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
       {/* how + verification */}
       <section className="max-w-7xl mx-auto px-4 pt-14 grid lg:grid-cols-2 gap-5">
         <div className={card + " p-6"}>
-          <h2 className="text-xl font-black text-heading mb-4">إزاي تحجز على أوضتي؟</h2>
+          <h2 className="text-xl font-black text-heading mb-4">إزاي تحجز على سكني؟</h2>
           {[{ n: 1, t: "ابحث وقارن", d: "فلتر بالمدينة والجامعة والميزانية وقارن لحد ٣ سكن جنب بعض." }, { n: 2, t: "شوف السعر الكامل", d: "اختار التواريخ والوحدة — السعر يتحسب من الخادم وبيتثبّت في حجزك." }, { n: 3, t: "المالك يقبل طلبك", d: "طلبك بيروح للمالك، وبعد القبول تكملوا الكلام في الرسائل جوه الموقع وتتفقوا على الدفع بينكم." }, { n: 4, t: "استلم سكنك", d: "بيظهر لك العنوان وبيانات المالك، وتتواصل معاه مباشرة." }].map(x => (
             <div key={x.n} className="flex gap-3.5 py-3 border-b border-line last:border-0"><span className="w-8 h-8 rounded-full bg-primary text-white font-black flex items-center justify-center shrink-0">{x.n}</span><div><p className="font-black text-heading text-sm">{x.t}</p><p className="text-sm text-muted">{x.d}</p></div></div>))}
           <button className={btnP + " mt-4"} onClick={() => ctx.nav({ name: "search" })}>ابدأ البحث دلوقتي</button>
@@ -377,11 +377,11 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
           <ShieldCheck size={150} className="absolute -bottom-6 -start-6 text-white/5" />
           <h2 className="text-xl font-black mb-3 relative">شارة التوثيق عندنا معناها إيه فعلًا؟</h2>
           <ul className="space-y-2.5 text-sm text-white/85 relative">
-            {["المالك قدّم مستندات هوية وملكية (أو حق تأجير) وفريق أوضتي راجعها يدويًا.", "في حالات المعاينة بيتم زيارة السكن والتأكد من مطابقته للصور والوصف.", "الشارة مرتبطة بسجل توثيق له تاريخ ومراجِع — لا يستطيع المالك منحها لنفسه.", "لو التوثيق اترفض أو انتهى، الشارة بتتشال والإعلان بيرجع لحالة «يحتاج توثيق»."].map(x => <li key={x} className="flex gap-2"><CheckCircle2 size={17} className="text-accent shrink-0 mt-0.5" />{x}</li>)}
+            {["المالك قدّم مستندات هوية وملكية (أو حق تأجير) وفريق سكني راجعها يدويًا.", "في حالات المعاينة بيتم زيارة السكن والتأكد من مطابقته للصور والوصف.", "الشارة مرتبطة بسجل توثيق له تاريخ ومراجِع — لا يستطيع المالك منحها لنفسه.", "لو التوثيق اترفض أو انتهى، الشارة بتتشال والإعلان بيرجع لحالة «يحتاج توثيق»."].map(x => <li key={x} className="flex gap-2"><CheckCircle2 size={17} className="text-accent shrink-0 mt-0.5" />{x}</li>)}
           </ul>
           <div className="mt-5 flex gap-2 relative">
             <button className="bg-accent text-[#123B40] font-black text-sm px-5 py-2.5 rounded-xl" onClick={() => ctx.nav({ name: "search", q: { verified: true } })}>السكن الموثّق فقط</button>
-            <button className="border border-white/30 font-bold text-sm px-5 py-2.5 rounded-xl hover:bg-white/10" onClick={() => ctx.nav({ name: "owners" })}>أنا مالك — وثّق أوضتي</button>
+            <button className="border border-white/30 font-bold text-sm px-5 py-2.5 rounded-xl hover:bg-white/10" onClick={() => ctx.nav({ name: "owners" })}>أنا مالك — وثّق سكني</button>
           </div>
         </div>
       </section>
@@ -731,7 +731,7 @@ function ReportModal({ ctx, propertyId, onClose }: any) {
 function HowView({ ctx, boot }: any) {
   const s = boot?.settings || {};
   return <div className="max-w-5xl mx-auto px-4 py-10">
-    <h1 className="text-3xl font-black text-heading text-center">كيف يعمل أوضتي؟</h1>
+    <h1 className="text-3xl font-black text-heading text-center">كيف يعمل سكني؟</h1>
     <p className="text-muted text-center mt-2 mb-10">منصة مصرية مصممة لطالب دمياط ورأس البر من أول سنة لحد التخرج</p>
     <div className="grid md:grid-cols-2 gap-5">
       <div className={card + " p-6"}><GraduationCap className="text-primary mb-3" size={30} /><h2 className="font-black text-heading text-lg mb-3">للطالب</h2>
@@ -781,4 +781,4 @@ function OwnersInfo({ ctx }: { ctx: Ctx }) {
       <button className={btnP + " mt-5"} onClick={start}>ابدأ دلوقتي</button>
     </div>
   </div>;
-                                                                   }
+}
