@@ -369,7 +369,7 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
       <section className="max-w-7xl mx-auto px-4 pt-14 grid lg:grid-cols-2 gap-5">
         <div className={card + " p-6"}>
           <h2 className="text-xl font-black text-heading mb-4">إزاي تحجز على سكني؟</h2>
-          {[{ n: 1, t: "ابحث وقارن", d: "فلتر بالمدينة والجامعة والميزانية وقارن لحد ٣ سكن جنب بعض." }, { n: 2, t: "شوف السعر الكامل", d: "اختار التواريخ والوحدة — السعر يتحسب من الخادم وبيتثبّت في حجزك." }, { n: 3, t: "المالك يقبل طلبك", d: "طلبك بيروح للمالك، وبعد القبول تدفع الدفعة الأولى بأمان." }, { n: 4, t: "استلم سكنك", d: "بيظهر لك العنوان التفصيلي وبيانات المالك، وراسله داخل المنصة." }].map(x => (
+          {[{ n: 1, t: "ابحث وقارن", d: "فلتر بالمدينة والجامعة والميزانية وقارن لحد ٣ سكن جنب بعض." }, { n: 2, t: "شوف السعر الكامل", d: "اختار التواريخ والوحدة — السعر يتحسب من الخادم وبيتثبّت في حجزك." }, { n: 3, t: "المالك يقبل طلبك", d: "طلبك بيروح للمالك، وبعد القبول بيظهر لك رقمه وزر واتساب تتفقوا على الدفع بينكم." }, { n: 4, t: "استلم سكنك", d: "بيظهر لك العنوان وبيانات المالك، وتتواصل معاه مباشرة." }].map(x => (
             <div key={x.n} className="flex gap-3.5 py-3 border-b border-line last:border-0"><span className="w-8 h-8 rounded-full bg-primary text-white font-black flex items-center justify-center shrink-0">{x.n}</span><div><p className="font-black text-heading text-sm">{x.t}</p><p className="text-sm text-muted">{x.d}</p></div></div>))}
           <button className={btnP + " mt-4"} onClick={() => ctx.nav({ name: "search" })}>ابدأ البحث دلوقتي</button>
         </div>
@@ -692,7 +692,7 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
             <button className={btnP + " w-full !py-3.5 !text-base"} disabled={busy || !unit || unit.freeBeds <= 0} onClick={book}>
               {unit && unit.freeBeds <= 0 ? "الوحدة ممتلئة في التواريخ دي" : busy ? "جارٍ إرسال الطلب…" : "اطلب الحجز — بدون دفع الآن"}
             </button>
-            <p className="text-[11px] text-muted text-center leading-relaxed">طلبك بيروح للمالك للمراجعة. الدفع الإلكتروني غير مفعّل حاليًا؛ موافقة المالك وحدها لا تؤكد حجزًا مدفوعًا، ولا تُدخل بيانات بطاقة.</p>
+            <p className="text-[11px] text-muted text-center leading-relaxed">طلبك بيروح للمالك للمراجعة. بعد ما يقبل بيظهر لك رقمه وتتفقوا على الدفع بينكم خارج الموقع، ومفيش دفع داخل الموقع.</p>
             <button className={btnS + " w-full"} onClick={openMessage}><MessageCircle size={16} /> اسأل المالك قبل الحجز</button>
           </div>
           <div className="bg-mint/70 border border-primary/10 rounded-2xl p-4 mt-3 text-[12px] text-primary-dark space-y-1.5">
@@ -781,4 +781,4 @@ function OwnersInfo({ ctx }: { ctx: Ctx }) {
       <button className={btnP + " mt-5"} onClick={start}>ابدأ دلوقتي</button>
     </div>
   </div>;
-  }
+}
