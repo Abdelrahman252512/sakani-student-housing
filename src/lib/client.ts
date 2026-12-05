@@ -45,5 +45,5 @@ export const UNIT_TYPES = ["سرير في غرفة مشتركة", "غرفة خا
 export type View = { name: string; id?: number; tab?: string; q?: any };
 export type Ctx = {
   user: any; settings: any; nav: (v: View) => void; toast: (m: string, t?: "ok" | "err") => void;
-  openAuth: (mode?: "login" | "register") => void; setUser: (u: any) => void; boot: any; refreshBoot: () => void;
+  openAuth: (mode?: "login" | "register", role?: "student" | "owner") => void; setUser: (u: any) => void; boot: any; refreshBoot: () => void;
 };
