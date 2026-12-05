@@ -21,7 +21,7 @@ export function MessagesView({ ctx, initialConv }: { ctx: Ctx; initialConv?: num
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
       <h1 className="text-2xl font-black text-heading mb-1">رسائلي</h1>
-      <p className="text-muted text-sm mb-5">تواصل آمن داخل المنصة — متشاركش بيانات دفع خارج أوضتي أبدًا.</p>
+      <p className="text-muted text-sm mb-5">تواصل آمن داخل المنصة — متشاركش بيانات دفع خارج سكني أبدًا.</p>
       {loading ? <Loading /> : convs.length === 0 ? <div className={card}><Empty title="لا محادثات بعد" sub="من صفحة أي سكن اضغط «مراسلة المالك» وابدأ محادثة" action={<button className={btnP} onClick={() => ctx.nav({ name: "search" })}>تصفح السكن</button>} /></div> : (
         <div className="flex flex-col md:flex-row gap-4 items-stretch">
           <div className="md:w-80 shrink-0 space-y-2 max-h-[320px] md:max-h-[560px] overflow-y-auto">
@@ -138,7 +138,7 @@ export function RoommatesView({ ctx }: { ctx: Ctx }) {
               <button className="text-[11px] text-muted underline mt-2" onClick={async () => { await post("/api/social", { action: "report", reason: "ملف شريك سكن مشبوه: " + p.user?.name }); ctx.toast("تم إرسال البلاغ للإدارة"); }}>إبلاغ / حظر</button>
             </div>))}
           </div>}
-      <p className="text-xs text-muted mt-5 flex items-center gap-1.5"><ShieldCheck size={14} className="text-primary" /> لأمانك: قابل شريك السكن أول مرة في مكان عام، ومتدفعش أي مبلغ خارج منصة أوضتي.</p>
+      <p className="text-xs text-muted mt-5 flex items-center gap-1.5"><ShieldCheck size={14} className="text-primary" /> لأمانك: قابل شريك السكن أول مرة في مكان عام، ومتدفعش أي مبلغ خارج منصة سكني.</p>
     </div>
   );
 }
