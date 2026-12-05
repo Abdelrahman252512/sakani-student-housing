@@ -80,13 +80,13 @@ export function PwaInstallButton() {
           <div className="space-y-4">
             <img src="/sakani-logo.png" alt="سكني — سكن طلابي موثّق" className="mx-auto w-56 max-w-full" />
             <div className="rounded-xl bg-mint p-3">
-              <h4 className="font-black text-deep">على Android</h4>
+              <h4 className="font-black text-heading">على Android</h4>
               <p className="mt-1 text-sm text-muted leading-relaxed">
                 افتح الرابط في Chrome، واضغط على قائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».
               </p>
             </div>
             <div className="rounded-xl bg-mint p-3">
-              <h4 className="font-black text-deep">على iPhone</h4>
+              <h4 className="font-black text-heading">على iPhone</h4>
               <p className="mt-1 text-sm text-muted leading-relaxed">
                 افتح الرابط في Safari، واضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».
               </p>
