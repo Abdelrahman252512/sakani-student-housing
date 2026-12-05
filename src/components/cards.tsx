@@ -58,7 +58,7 @@ export function QuoteBox({ q, settings }: { q: any; settings: any }) {
       <p className="font-black text-heading flex justify-between"><span>تفصيل السعر (محسوب من الخادم)</span><span className="text-xs bg-surface px-2 py-0.5 rounded-full border border-line font-bold">{q.nights} ليلة ≈ {q.months} شهر</span></p>
       <Row l={`الإيجار (${egp(q.monthlyPrice)} × ${q.months} شهر)`} v={q.rentSubtotal} />
       {q.discount > 0 && <Row l="خصم الفصل الدراسي (إقامة ٤ شهور+)" v={q.discount} neg />}
-      <Row l={`رسوم خدمة سكني (${settings?.serviceFeePct ?? 0}٪)`} v={q.serviceFee} />
+      <Row l={`رسوم خدمة أوضتي (${settings?.serviceFeePct ?? 0}٪)`} v={q.serviceFee} />
       {q.cleaningFee > 0 && <Row l="رسوم تنظيف عند الاستلام" v={q.cleaningFee} />}
       <Row l="التأمين المسجّل للسكن" v={q.depositAmount} />
       <div className="border-t border-primary/15 pt-2 space-y-2">
