@@ -39,21 +39,21 @@ export function AccountView({ ctx }: { ctx: Ctx }) {
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-5">
       <div>
-        <h1 className="font-black text-2xl text-deep">حسابي والأمان</h1>
+        <h1 className="font-black text-2xl text-heading">حسابي والأمان</h1>
         <p className="text-sm text-muted mt-1">بياناتك الأساسية وتغيير كلمة المرور.</p>
       </div>
 
       <div className={card + " p-5"}>
-        <p className="font-bold text-sm text-deep mb-3 flex items-center gap-2"><UserRound size={16} /> بيانات الحساب</p>
+        <p className="font-bold text-sm text-heading mb-3 flex items-center gap-2"><UserRound size={16} /> بيانات الحساب</p>
         <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="الاسم"><div className={inp + " bg-slate-50 text-muted"}>{user.name}</div></Field>
-          <Field label="البريد الإلكتروني"><div className={inp + " bg-slate-50 text-muted flex items-center gap-2"} dir="ltr" style={{ textAlign: "right" }}><Mail size={14} />{user.email}</div></Field>
+          <Field label="الاسم"><div className={inp + " bg-soft text-muted"}>{user.name}</div></Field>
+          <Field label="البريد الإلكتروني"><div className={inp + " bg-soft text-muted flex items-center gap-2"} dir="ltr" style={{ textAlign: "right" }}><Mail size={14} />{user.email}</div></Field>
         </div>
         <p className="text-xs text-muted mt-2">الدور: {user.role === "admin" ? "مشرف" : user.role === "owner" ? "مالك سكن" : "طالب"}{user.isVerified ? " • موثّق ✅" : ""}</p>
       </div>
 
       <form className={card + " p-5 space-y-4"} onSubmit={submit}>
-        <p className="font-bold text-sm text-deep flex items-center gap-2"><KeyRound size={16} /> تغيير كلمة المرور</p>
+        <p className="font-bold text-sm text-heading flex items-center gap-2"><KeyRound size={16} /> تغيير كلمة المرور</p>
         <Field label="كلمة المرور الحالية">
           <input className={inp} type="password" autoComplete="current-password" value={f.current} onChange={e => setF({ ...f, current: e.target.value })} />
         </Field>
