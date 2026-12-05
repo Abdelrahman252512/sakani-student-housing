@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "سكني | سكن طلابي موثّق",
-    short_name: "سكني",
+    name: "أوضتي | سكن طلابي موثّق",
+    short_name: "أوضتي",
     description: "منصة السكن الطلابي الموثّق في دمياط ورأس البر.",
     start_url: "/",
     scope: "/",
