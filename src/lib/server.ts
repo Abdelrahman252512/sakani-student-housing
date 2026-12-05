@@ -40,6 +40,11 @@ export async function destroySession() {
   if (token) await db.delete(sessions).where(eq(sessions.token, token));
   c.delete("sakani_session");
 }
+export const LISTING_STATUS_AR: Record<string, string> = {
+  draft: "مسودة", pending_review: "قيد مراجعة الإدارة", verification_required: "يحتاج توثيق",
+  published: "منشور", paused: "موقوف مؤقتًا", rejected: "مرفوض", suspended: "مُعلّق من الإدارة", archived: "مؤرشف",
+};
+
 export async function notify(userId: number, title: string, body: string, type = "general") {
   await db.insert(notifications).values({ userId, title, body, type });
 }
