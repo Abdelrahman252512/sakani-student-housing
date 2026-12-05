@@ -78,7 +78,7 @@ export function PwaInstallButton() {
       {showInstructions && (
         <Modal title="تثبيت تطبيق أوضتي" onClose={() => setShowInstructions(false)}>
           <div className="space-y-4">
-            <img src="/sakani-logo.png" alt="أوضتي — سكن طلابي موثّق" className="mx-auto w-56 max-w-full" />
+            <img src="/brand/logo.png" alt="أوضتي — سكن طلابي موثّق" className="mx-auto w-56 max-w-full" />
             <div className="rounded-xl bg-mint p-3">
               <h4 className="font-black text-heading">على Android</h4>
               <p className="mt-1 text-sm text-muted leading-relaxed">
