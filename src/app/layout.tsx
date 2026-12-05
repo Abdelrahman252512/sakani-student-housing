@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "سكني | سكن طلاب موثّق في دمياط ورأس البر",
-  description: "منصة سكني لحجز السكن الطلابي الموثّق بجانب جامعة دمياط وجامعة حورس — شقق وغرف وأسِرّة بأسعار واضحة وحجز آمن.",
+  title: "أوضتي | سكن طلاب موثّق في دمياط ورأس البر",
+  description: "منصة أوضتي لحجز السكن الطلابي الموثّق بجانب جامعة دمياط وجامعة حورس — شقق وغرف وأسِرّة بأسعار واضحة وحجز آمن.",
   manifest: "/manifest.webmanifest",
   icons: {
     icon: [
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "سكني",
+    title: "أوضتي",
     statusBarStyle: "default",
   },
 };
