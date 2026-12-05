@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { properties, units, reviews, users, bookings, verifications, favorites } from "@/db/schema";
 import { eq, desc, inArray } from "drizzle-orm";
-import { currentUser, audit, notify } from "@/lib/server";
+import { currentUser, audit, notify, LISTING_STATUS_AR } from "@/lib/server";
 import { cleanImageList } from "@/lib/storage";
 
 const ACTIVE = ["pending_owner", "awaiting_payment", "confirmed"];
@@ -160,7 +160,7 @@ export async function PATCH(req: Request) {
       if ((to === "published" || to === "rejected" || to === "suspended") && !isAdmin && !(to === "published" && p.status === "paused")) return NextResponse.json({ error: "النشر والرفض والتعليق من صلاحية الإدارة فقط" }, { status: 403 });
       const [np] = await db.update(properties).set({ status: to, rejectReason: to === "rejected" ? String(b.reason || "") : p.rejectReason }).where(eq(properties.id, p.id)).returning();
       await audit(me, "listing.transition", `property:${p.id}`, `${p.status} → ${to} ${b.reason || ""}`);
-      if (isAdmin && p.ownerId !== me.id) await notify(p.ownerId, "تحديث حالة إعلانك", `تم تغيير حالة «${p.title}» إلى ${to}${b.reason ? " — السبب: " + b.reason : ""}`, "listing");
+      if (isAdmin && p.ownerId !== me.id) await notify(p.ownerId, "تحديث حالة إعلانك", `تم تغيير حالة «${p.title}» إلى ${LISTING_STATUS_AR[to] || to}${b.reason ? " — السبب: " + b.reason : ""}`, "listing");
       return NextResponse.json({ property: np });
     }
     // edit fields (owner cannot self-verify / self-publish from review)
