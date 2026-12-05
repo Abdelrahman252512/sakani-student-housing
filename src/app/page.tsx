@@ -5,7 +5,7 @@ import {
   Home as HomeIcon, Search, MapPin, ShieldCheck, BedDouble, Users, Heart, Bell, Menu, X, ChevronDown,
   CalendarDays, Wallet, GraduationCap, Building2, MessageCircle, Star, CheckCircle2, Clock, Flag,
   Wifi, Snowflake, Bath, UtensilsCrossed, WashingMachine, BookOpen, Refrigerator, ShieldCheck as Sec, Sparkles,
-  ArrowLeft, LogOut, LayoutDashboard, HeartHandshake, LifeBuoy, SlidersHorizontal, Eye, EyeOff, Share2, BadgeCheck, FileText, Scale, KeyRound } from "lucide-react";
+  ArrowLeft, LogOut, LayoutDashboard, HeartHandshake, LifeBuoy, SlidersHorizontal, Eye, EyeOff, Share2, BadgeCheck, FileText, Scale, KeyRound, Sun, Moon, Smartphone } from "lucide-react";
 import { api, post, egp, fmtDate, today, addDays, Ctx, View, PROP_TYPES } from "@/lib/client";
 import { btnP, btnS, card, Empty, Loading, Field, inp, Modal, VerifiedBadge, Stars, Avatar } from "@/components/ui";
 import { PropertyCard, QuoteBox } from "@/components/cards";
@@ -23,6 +23,7 @@ export default function App() {
   const [view, setView] = useState<View>({ name: "home" });
   const [toasts, setToasts] = useState<{ id: number; msg: string; type: string }[]>([]);
   const [authMode, setAuthMode] = useState<null | "login" | "register">(null);
+  const [authRole, setAuthRole] = useState<"student" | "owner">("student");
   const [menuOpen, setMenuOpen] = useState(false);
   const [userMenu, setUserMenu] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -74,7 +75,7 @@ export default function App() {
       `${url.pathname}${url.search}${url.hash}`,
     );
   }, []);
-  const ctx: Ctx = useMemo(() => ({ user, settings: boot?.settings, nav, toast, openAuth: (m = "login") => setAuthMode(m), setUser, boot, refreshBoot }), [user, boot, nav, toast, refreshBoot]);
+  const ctx: Ctx = useMemo(() => ({ user, settings: boot?.settings, nav, toast, openAuth: (m = "login", role?: "student" | "owner") => { setAuthRole(role || (m === "register" ? "student" : "student")); setAuthMode(m); }, setUser, boot, refreshBoot }), [user, boot, nav, toast, refreshBoot]);
   const settings = boot?.settings;
   const dashFor = () => user?.role === "admin" ? { name: "admin" } : user?.role === "owner" ? { name: "owner" } : { name: "dashboard" };
   const guarded = (v: View) => { if (!user) { setAuthMode("login"); toast("سجّل دخولك أولًا", "err"); return; } nav(v); };
@@ -89,11 +90,11 @@ export default function App() {
       {/* announcement */}
       {settings?.announcement?.trim() && <div className="bg-deep text-white text-center text-[12.5px] font-bold py-2 px-4">{settings.announcement}</div>}
       {/* header */}
-      <header className="sticky top-0 z-[60] bg-white/95 backdrop-blur border-b border-line">
+      <header className="sticky top-0 z-[60] bg-surface/95 backdrop-blur border-b border-line">
         <div className="max-w-7xl mx-auto px-4 h-[68px] flex items-center gap-2">
           <button className="flex items-center gap-2.5 shrink-0" onClick={() => nav({ name: "home" })} aria-label="سكني - الرئيسية">
             <img src="/icon-192.png" alt="" className="w-10 h-10 rounded-2xl object-cover shadow shadow-primary/20" />
-            <span className="leading-none text-start"><span className="block font-black text-deep text-xl">سكني</span><span className="block text-[10px] text-muted font-bold -mt-0.5">سكن طلابي موثّق</span></span>
+            <span className="leading-none text-start"><span className="block font-black text-heading text-xl">سكني</span><span className="block text-[10px] text-muted font-bold -mt-0.5">سكن طلابي موثّق</span></span>
           </button>
           <nav className="hidden lg:flex items-center gap-1 mx-4" aria-label="التنقل الرئيسي">
             {navLink({ name: "search" }, "ابحث عن سكن")}
@@ -102,25 +103,26 @@ export default function App() {
             {navLink({ name: "owners" }, "للملّاك")}
           </nav>
           <div className="ms-auto flex items-center gap-1.5">
+            <ThemeToggle />
             <PwaInstallButton />
             {user ? <>
-              <button className="p-2.5 rounded-xl hover:bg-mint text-deep relative" onClick={() => guarded({ name: "favorites" })} aria-label="المفضلة"><Heart size={20} /></button>
-              <button className="p-2.5 rounded-xl hover:bg-mint text-deep relative" onClick={() => guarded({ name: "messages" })} aria-label="الرسائل"><MessageCircle size={20} /></button>
+              <button className="p-2.5 rounded-xl hover:bg-mint text-heading relative" onClick={() => guarded({ name: "favorites" })} aria-label="المفضلة"><Heart size={20} /></button>
+              <button className="p-2.5 rounded-xl hover:bg-mint text-heading relative" onClick={() => guarded({ name: "messages" })} aria-label="الرسائل"><MessageCircle size={20} /></button>
               <div className="relative">
-                <button className="p-2.5 rounded-xl hover:bg-mint text-deep relative" onClick={() => { setNotifOpen(!notifOpen); setUserMenu(false); loadNotifs(); }} aria-label="الإشعارات">
+                <button className="p-2.5 rounded-xl hover:bg-mint text-heading relative" onClick={() => { setNotifOpen(!notifOpen); setUserMenu(false); loadNotifs(); }} aria-label="الإشعارات">
                   <Bell size={20} />{notifs.unread > 0 && <span className="absolute top-1.5 start-1.5 bg-red-500 text-white text-[10px] font-black rounded-full px-1 leading-4">{notifs.unread}</span>}
                 </button>
-                {notifOpen && <div className="absolute end-0 top-full mt-2 w-80 max-h-96 overflow-y-auto bg-white border border-line rounded-2xl shadow-xl p-2 z-[70]">
-                  <div className="flex justify-between px-2 py-1.5"><b className="text-deep text-sm">الإشعارات</b><button className="text-xs text-primary font-bold" onClick={async () => { await post("/api/social", { action: "read_notifications" }); loadNotifs(); }}>تعليم الكل كمقروء</button></div>
-                  {notifs.notifications.length === 0 ? <p className="text-sm text-muted p-3">لا إشعارات بعد</p> : notifs.notifications.slice(0, 12).map((n: any) => <div key={n.id} className="px-2 py-2 rounded-lg hover:bg-slate-50"><p className="text-[13px] font-bold text-deep flex gap-1.5">{!n.isRead && <span className="w-2 h-2 bg-primary rounded-full mt-1.5 shrink-0" />}{n.title}</p><p className="text-xs text-muted">{n.body}</p></div>)}
+                {notifOpen && <div className="absolute end-0 top-full mt-2 w-80 max-h-96 overflow-y-auto bg-surface border border-line rounded-2xl shadow-xl p-2 z-[70]">
+                  <div className="flex justify-between px-2 py-1.5"><b className="text-heading text-sm">الإشعارات</b><button className="text-xs text-primary font-bold" onClick={async () => { await post("/api/social", { action: "read_notifications" }); loadNotifs(); }}>تعليم الكل كمقروء</button></div>
+                  {notifs.notifications.length === 0 ? <p className="text-sm text-muted p-3">لا إشعارات بعد</p> : notifs.notifications.slice(0, 12).map((n: any) => <div key={n.id} className="px-2 py-2 rounded-lg hover:bg-soft"><p className="text-[13px] font-bold text-heading flex gap-1.5">{!n.isRead && <span className="w-2 h-2 bg-primary rounded-full mt-1.5 shrink-0" />}{n.title}</p><p className="text-xs text-muted">{n.body}</p></div>)}
                 </div>}
               </div>
               <div className="relative">
                 <button className="flex items-center gap-2 rounded-full border border-line hover:border-primary ps-1 pe-3 py-1 transition" onClick={() => { setUserMenu(!userMenu); setNotifOpen(false); }}>
-                  <Avatar name={user.name} size={32} /><span className="text-sm font-black text-deep hidden sm:block max-w-[110px] truncate">{user.name}</span><ChevronDown size={15} className="text-muted" />
+                  <Avatar name={user.name} size={32} /><span className="text-sm font-black text-heading hidden sm:block max-w-[110px] truncate">{user.name}</span><ChevronDown size={15} className="text-muted" />
                 </button>
-                {userMenu && <div className="absolute end-0 top-full mt-2 w-60 bg-white border border-line rounded-2xl shadow-xl p-2 z-[70]">
-                  <div className="px-3 py-2 border-b border-line mb-1"><p className="font-black text-deep text-sm">{user.name}</p><p className="text-xs text-muted" dir="ltr" style={{ textAlign: "right" }}>{user.email}</p><span className="text-[10px] bg-mint text-primary-dark font-black px-2 py-0.5 rounded-full">{user.role === "admin" ? "مشرف" : user.role === "owner" ? "مالك سكن" : "طالب"}{user.isVerified ? " • موثّق ✅" : ""}</span></div>
+                {userMenu && <div className="absolute end-0 top-full mt-2 w-60 bg-surface border border-line rounded-2xl shadow-xl p-2 z-[70]">
+                  <div className="px-3 py-2 border-b border-line mb-1"><p className="font-black text-heading text-sm">{user.name}</p><p className="text-xs text-muted" dir="ltr" style={{ textAlign: "right" }}>{user.email}</p><span className="text-[10px] bg-mint text-primary-dark font-black px-2 py-0.5 rounded-full">{user.role === "admin" ? "مشرف" : user.role === "owner" ? "مالك سكن" : "طالب"}{user.isVerified ? " • موثّق ✅" : ""}</span></div>
                   {[{ v: dashFor(), l: user.role === "admin" ? "وحدة تحكم الإدارة" : user.role === "owner" ? "لوحة المالك" : "لوحتي وحجوزاتي", i: LayoutDashboard }, { v: { name: "messages" }, l: "رسائلي", i: MessageCircle }, { v: { name: "roommates" }, l: "شريك السكن", i: HeartHandshake }, { v: { name: "support" }, l: "الدعم الفني", i: LifeBuoy }].map(x => (
                     <button key={x.l} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-ink hover:bg-mint hover:text-primary" onClick={() => nav(x.v as View)}><x.i size={16} />{x.l}</button>))}
                   <button className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-ink hover:bg-mint hover:text-primary" onClick={() => nav({ name: "account" })}><KeyRound size={16} /> حسابي وكلمة المرور</button>
@@ -134,7 +136,7 @@ export default function App() {
             <button className="lg:hidden p-2.5 rounded-xl hover:bg-mint" onClick={() => setMenuOpen(!menuOpen)} aria-label="القائمة">{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
           </div>
         </div>
-        {menuOpen && <nav className="lg:hidden border-t border-line px-4 py-3 flex flex-col gap-1 bg-white">
+        {menuOpen && <nav className="lg:hidden border-t border-line px-4 py-3 flex flex-col gap-1 bg-surface">
           {navLink({ name: "search" }, "ابحث عن سكن")}{navLink({ name: "roommates" }, "شريك سكن", true)}{navLink({ name: "how" }, "كيف يعمل؟")}{navLink({ name: "owners" }, "للملّاك")}
           {!user && <button className={btnP + " mt-2"} onClick={() => setAuthMode("login")}>تسجيل الدخول</button>}
         </nav>}
@@ -150,7 +152,7 @@ export default function App() {
           !user ? <div className={card + " max-w-lg mx-auto my-16"}><Empty title="سجّل دخولك أولًا" sub="الصفحة دي للأعضاء فقط" action={<button className={btnP} onClick={() => setAuthMode("login")}>تسجيل الدخول</button>} /></div> :
           view.name === "dashboard" ? <StudentDash ctx={ctx} initialTab={view.tab} /> :
           view.name === "favorites" ? <StudentDash ctx={ctx} initialTab="favorites" /> :
-          view.name === "owner" ? <OwnerDash ctx={ctx} initialTab={view.tab} /> :
+          view.name === "owner" ? (user.role === "owner" || user.role === "admin" ? <OwnerDash ctx={ctx} initialTab={view.tab} /> : <div className={card + " max-w-lg mx-auto my-16"}><Empty title="لوحة المالك لحسابات الملاك" sub="حسابك الحالي حساب طالب. لو عندك سكن تعرضه، اعمل حساب مالك منفصل وابدأ من صفحة «للملّاك»." action={<button className={btnP} onClick={() => nav({ name: "owners" })}>صفحة للملّاك</button>} /></div>) :
           view.name === "admin" ? (user.role === "admin" ? <AdminView ctx={ctx} initialTab={view.tab} /> : <div className={card + " max-w-lg mx-auto my-16"}><Empty title="غير مصرح" sub="وحدة تحكم الإدارة للمشرفين فقط" /></div>) :
           view.name === "messages" ? <MessagesView ctx={ctx} initialConv={view.id} /> :
           view.name === "roommates" ? <RoommatesView ctx={ctx} /> :
@@ -172,7 +174,7 @@ export default function App() {
             <button className="text-start hover:text-white" onClick={() => guarded({ name: "support" })}>الدعم الفني</button></div></div>
           <div><h4 className="font-black mb-3">للملّاك</h4><div className="flex flex-col gap-2 text-sm text-white/70">
             <button className="text-start hover:text-white" onClick={() => nav({ name: "owners" })}>اعرض سكنك</button>
-            <button className="text-start hover:text-white" onClick={() => guarded({ name: "owner" })}>لوحة المالك</button>
+            <button className="text-start hover:text-white" onClick={() => { if (!user) { toast("لوحة المالك محتاجة تسجيل دخول بحساب مالك", "err"); setAuthRole("student"); setAuthMode("login"); } else if (user.role === "student") { toast("حسابك طالب — لوحة المالك للحسابات اللي عندها سكن", "err"); nav({ name: "owners" }); } else { nav({ name: "owner" }); } }}>لوحة المالك</button>
             <span>العمولة الحالية {settings?.commissionPct ?? 0}٪</span></div></div>
           <div><h4 className="font-black mb-3">ثقة وأمان</h4><div className="text-sm text-white/70 space-y-2">
             <p>مراجعة مستندات التوثيق قبل ظهور الشارة</p><p>راجع شروط الإلغاء قبل إرسال طلب الحجز</p>
@@ -184,7 +186,7 @@ export default function App() {
         </div></div>
       </footer>
 
-      {authMode && <AuthModal ctx={ctx} mode={authMode} setMode={setAuthMode} onClose={() => setAuthMode(null)} />}
+      {authMode && <AuthModal ctx={ctx} mode={authMode} setMode={setAuthMode} initialRole={authRole} onClose={() => setAuthMode(null)} />}
       <div className="fixed bottom-4 start-4 z-[90] space-y-2 max-w-[calc(100vw-2rem)]">
         {toasts.map(t => <div key={t.id} className={`fade-up px-4 py-3 rounded-2xl shadow-xl text-sm font-bold text-white ${t.type === "err" ? "bg-red-600" : "bg-deep"}`}>{t.msg}</div>)}
       </div>
@@ -192,8 +194,38 @@ export default function App() {
   );
 }
 
-function AuthModal({ ctx, mode, setMode, onClose }: any) {
-  const [f, setF] = useState({ name: "", email: "", password: "", phone: "", role: "student", university: "", faculty: "" });
+const THEME_KEY = "sakani-theme";
+function applyTheme(v: string) {
+  try { localStorage.setItem(THEME_KEY, v); } catch {}
+  document.documentElement.setAttribute("data-theme", v);
+}
+function ThemeToggle() {
+  const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState("system");
+  useEffect(() => { try { setTheme(localStorage.getItem(THEME_KEY) || "system"); } catch {} }, []);
+  const opts = [
+    { v: "light", l: "نهاري", icon: Sun },
+    { v: "dark", l: "ليلي", icon: Moon },
+    { v: "system", l: "حسب إعداد الموبايل", icon: Smartphone },
+  ];
+  return (
+    <div className="relative">
+      <button className="p-2.5 rounded-xl hover:bg-mint text-heading" onClick={() => setOpen(!open)} aria-label="نهاري أو ليلي" aria-expanded={open}>
+        {theme === "dark" ? <Moon size={20} /> : theme === "light" ? <Sun size={20} /> : <Smartphone size={20} />}
+      </button>
+      {open && <div className="absolute end-0 top-full mt-2 w-56 bg-surface border border-line rounded-2xl shadow-xl p-2 z-[70]">
+        <p className="px-3 py-1.5 text-[11px] font-bold text-muted">شكل الموقع</p>
+        {opts.map(o => (
+          <button key={o.v} onClick={() => { setTheme(o.v); applyTheme(o.v); setOpen(false); }} className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold ${theme === o.v ? "bg-mint text-primary" : "text-ink hover:bg-mint"}`}>
+            <o.icon size={16} />{o.l}{theme === o.v && <CheckCircle2 size={14} className="ms-auto" />}
+          </button>))}
+      </div>}
+    </div>
+  );
+}
+
+function AuthModal({ ctx, mode, setMode, onClose, initialRole = "student" }: any) {
+  const [f, setF] = useState({ name: "", email: "", password: "", phone: "", role: initialRole, university: "", faculty: "" });
   const [busy, setBusy] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const submit = async (e: any) => {
@@ -207,8 +239,8 @@ function AuthModal({ ctx, mode, setMode, onClose }: any) {
   };
   return (
     <Modal title={mode === "login" ? "تسجيل الدخول" : "إنشاء حساب جديد"} onClose={onClose}>
-      <div className="grid grid-cols-2 bg-slate-100 rounded-xl p-1 mb-5">
-        {(["login", "register"] as const).map(m => <button key={m} onClick={() => setMode(m)} className={`py-2 rounded-lg text-sm font-black transition ${mode === m ? "bg-white text-primary shadow" : "text-muted"}`}>{m === "login" ? "دخول" : "حساب جديد"}</button>)}
+      <div className="grid grid-cols-2 bg-soft rounded-xl p-1 mb-5">
+        {(["login", "register"] as const).map(m => <button key={m} onClick={() => setMode(m)} className={`py-2 rounded-lg text-sm font-black transition ${mode === m ? "bg-surface text-primary shadow" : "text-muted"}`}>{m === "login" ? "دخول" : "حساب جديد"}</button>)}
       </div>
       <form onSubmit={submit} className="space-y-4">
         {mode === "register" && <>
@@ -219,7 +251,7 @@ function AuthModal({ ctx, mode, setMode, onClose }: any) {
           <Field label="رقم الموبايل"><input className={inp} dir="ltr" style={{ textAlign: "right" }} value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} placeholder="01xxxxxxxxx" /></Field>
           {f.role === "student" && <div className="grid grid-cols-2 gap-3">
             <Field label="الجامعة"><select className={inp} value={f.university} onChange={e => setF({ ...f, university: e.target.value })}><option value="">— اختر —</option>{(ctx.settings?.universities || []).map((u: string) => <option key={u}>{u}</option>)}</select></Field>
-            <Field label="الكلية"><input className={inp} value={f.faculty} onChange={e => setF({ ...f, faculty: e.target.value })} placeholder="الهندسة" /></Field>
+            <Field label="الكلية" hint="مثال: الهندسة"><input className={inp} value={f.faculty} onChange={e => setF({ ...f, faculty: e.target.value })} /></Field>
           </div>}
         </>}
         <Field label="البريد الإلكتروني"><input type="email" dir="ltr" style={{ textAlign: "right" }} className={inp} value={f.email} onChange={e => setF({ ...f, email: e.target.value })} required placeholder="you@example.com" /></Field>
@@ -272,7 +304,7 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
             </div>
           </div>
           {/* search box */}
-          <div className="relative bg-white rounded-3xl shadow-2xl p-4 sm:p-5 mt-6 lg:mt-9 fade-up">
+          <div className="relative bg-surface rounded-3xl shadow-2xl p-4 sm:p-5 mt-6 lg:mt-9 fade-up">
             <div className="grid grid-cols-2 lg:grid-cols-7 gap-3">
               <Field label="المدينة"><select className={inp} value={search.city} onChange={e => setSearch({ ...search, city: e.target.value })}><option value="">كل المدن</option>{(s.cities || []).map((c: string) => <option key={c}>{c}</option>)}</select></Field>
               <Field label="الجامعة"><select className={inp} value={search.university} onChange={e => setSearch({ ...search, university: e.target.value })}><option value="">الكل</option>{(s.universities || []).map((u: string) => <option key={u}>{u}</option>)}</select></Field>
@@ -296,13 +328,13 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
           {[{ i: ShieldCheck, t: "توثيق حقيقي مش مجرد شارة", d: "كل شارة «موثّق» مرتبطة بسجل مراجعة مستندات ومعاينة — وتقدر تشوف تاريخ التوثيق في صفحة السكن." },
             { i: Wallet, t: "تفاصيل السعر قبل الطلب", d: "تعرض الصفحة الإيجار والتأمين والرسوم المسجلة. الأرقام تقديرية ولا تعني تحصيل أموال." },
             { i: CalendarDays, t: "الدفع الإلكتروني غير مفعّل", d: "يمكن إرسال طلب للمالك، لكن لا يُؤكد الطلب ماليًا ولا تُدخل بيانات بطاقة." }].map(x => (
-            <div key={x.t} className={card + " p-5 flex gap-3.5"}><span className="w-11 h-11 rounded-2xl bg-mint text-primary flex items-center justify-center shrink-0"><x.i size={22} /></span><div><h3 className="font-black text-deep">{x.t}</h3><p className="text-sm text-muted leading-relaxed mt-1">{x.d}</p></div></div>))}
+            <div key={x.t} className={card + " p-5 flex gap-3.5"}><span className="w-11 h-11 rounded-2xl bg-mint text-primary flex items-center justify-center shrink-0"><x.i size={22} /></span><div><h3 className="font-black text-heading">{x.t}</h3><p className="text-sm text-muted leading-relaxed mt-1">{x.d}</p></div></div>))}
         </div>
       </section>
 
       {/* cities */}
       <section className="max-w-7xl mx-auto px-4 pt-12">
-        <div className="flex items-end justify-between mb-5"><div><h2 className="text-2xl font-black text-deep">استكشف حسب المدينة</h2><p className="text-muted text-sm">أحياء الطلاب في محافظة دمياط</p></div>
+        <div className="flex items-end justify-between mb-5"><div><h2 className="text-2xl font-black text-heading">استكشف حسب المدينة</h2><p className="text-muted text-sm">أحياء الطلاب في محافظة دمياط</p></div>
           <button className="text-primary font-black text-sm flex items-center gap-1" onClick={() => ctx.nav({ name: "search" })}>كل السكن <ArrowLeft size={16} /></button></div>
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           {(st.cityStats || []).map((c: any) => (
@@ -316,7 +348,7 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
 
       {/* featured */}
       <section className="max-w-7xl mx-auto px-4 pt-12">
-        <div className="flex items-end justify-between mb-5"><div><h2 className="text-2xl font-black text-deep">سكن مميز النهاردة</h2><p className="text-muted text-sm">من السكن المنشور والمتاح فعلًا للحجز</p></div>
+        <div className="flex items-end justify-between mb-5"><div><h2 className="text-2xl font-black text-heading">سكن مميز النهاردة</h2><p className="text-muted text-sm">من السكن المنشور والمتاح فعلًا للحجز</p></div>
           <button className="text-primary font-black text-sm flex items-center gap-1" onClick={() => ctx.nav({ name: "search" })}>عرض الكل <ArrowLeft size={16} /></button></div>
         {featured.length === 0 ? <div className={card}><Empty title="لسه مفيش سكن منشور" sub="كن أول مالك يعرض سكنه للطلاب في دمياط" action={<button className={btnP} onClick={() => ctx.nav({ name: "owners" })}>اعرض سكنك</button>} /></div>
           : <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">{featured.map((p: any) => <PropertyCard key={p.id} ctx={ctx} p={p} />)}</div>}
@@ -324,11 +356,11 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
 
       {/* types */}
       <section className="max-w-7xl mx-auto px-4 pt-12">
-        <h2 className="text-2xl font-black text-deep mb-5">اختار أسلوب سكنك</h2>
+        <h2 className="text-2xl font-black text-heading mb-5">اختار أسلوب سكنك</h2>
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
           {[{ t: "سرير مشترك", d: "الأرخص — من ٨٥٠/شهر", i: BedDouble }, { t: "غرفة خاصة", d: "خصوصية ومكتب مذاكرة", i: BookOpen }, { t: "استوديو", d: "مستقل بالكامل", i: HomeIcon }, { t: "شقة كاملة", d: "للمجموعات والأصدقاء", i: Building2 }, { t: "سكن طالبات", d: "إشراف نسائي وأمن كامل", i: ShieldCheck }].map(x => (
             <button key={x.t} onClick={() => ctx.nav({ name: "search", q: { type: x.t } })} className={card + " p-5 text-start hover:border-primary hover:shadow-lg transition group"}>
-              <x.i size={26} className="text-primary mb-2.5 group-hover:scale-110 transition" /><p className="font-black text-deep">{x.t}</p><p className="text-xs text-muted mt-0.5">{x.d}</p>
+              <x.i size={26} className="text-primary mb-2.5 group-hover:scale-110 transition" /><p className="font-black text-heading">{x.t}</p><p className="text-xs text-muted mt-0.5">{x.d}</p>
             </button>))}
         </div>
       </section>
@@ -336,9 +368,9 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
       {/* how + verification */}
       <section className="max-w-7xl mx-auto px-4 pt-14 grid lg:grid-cols-2 gap-5">
         <div className={card + " p-6"}>
-          <h2 className="text-xl font-black text-deep mb-4">إزاي تحجز على سكني؟</h2>
+          <h2 className="text-xl font-black text-heading mb-4">إزاي تحجز على سكني؟</h2>
           {[{ n: 1, t: "ابحث وقارن", d: "فلتر بالمدينة والجامعة والميزانية وقارن لحد ٣ سكن جنب بعض." }, { n: 2, t: "شوف السعر الكامل", d: "اختار التواريخ والوحدة — السعر يتحسب من الخادم وبيتثبّت في حجزك." }, { n: 3, t: "المالك يقبل طلبك", d: "طلبك بيروح للمالك، وبعد القبول تدفع الدفعة الأولى بأمان." }, { n: 4, t: "استلم سكنك", d: "بيظهر لك العنوان التفصيلي وبيانات المالك، وراسله داخل المنصة." }].map(x => (
-            <div key={x.n} className="flex gap-3.5 py-3 border-b border-line last:border-0"><span className="w-8 h-8 rounded-full bg-primary text-white font-black flex items-center justify-center shrink-0">{x.n}</span><div><p className="font-black text-deep text-sm">{x.t}</p><p className="text-sm text-muted">{x.d}</p></div></div>))}
+            <div key={x.n} className="flex gap-3.5 py-3 border-b border-line last:border-0"><span className="w-8 h-8 rounded-full bg-primary text-white font-black flex items-center justify-center shrink-0">{x.n}</span><div><p className="font-black text-heading text-sm">{x.t}</p><p className="text-sm text-muted">{x.d}</p></div></div>))}
           <button className={btnP + " mt-4"} onClick={() => ctx.nav({ name: "search" })}>ابدأ البحث دلوقتي</button>
         </div>
         <div className="rounded-2xl bg-deep text-white p-6 relative overflow-hidden">
@@ -348,7 +380,7 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
             {["المالك قدّم مستندات هوية وملكية (أو حق تأجير) وفريق سكني راجعها يدويًا.", "في حالات المعاينة بيتم زيارة السكن والتأكد من مطابقته للصور والوصف.", "الشارة مرتبطة بسجل توثيق له تاريخ ومراجِع — لا يستطيع المالك منحها لنفسه.", "لو التوثيق اترفض أو انتهى، الشارة بتتشال والإعلان بيرجع لحالة «يحتاج توثيق»."].map(x => <li key={x} className="flex gap-2"><CheckCircle2 size={17} className="text-accent shrink-0 mt-0.5" />{x}</li>)}
           </ul>
           <div className="mt-5 flex gap-2 relative">
-            <button className="bg-accent text-deep font-black text-sm px-5 py-2.5 rounded-xl" onClick={() => ctx.nav({ name: "search", q: { verified: true } })}>السكن الموثّق فقط</button>
+            <button className="bg-accent text-[#123B40] font-black text-sm px-5 py-2.5 rounded-xl" onClick={() => ctx.nav({ name: "search", q: { verified: true } })}>السكن الموثّق فقط</button>
             <button className="border border-white/30 font-bold text-sm px-5 py-2.5 rounded-xl hover:bg-white/10" onClick={() => ctx.nav({ name: "owners" })}>أنا مالك — وثّق سكني</button>
           </div>
         </div>
@@ -358,18 +390,18 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
       <section className="max-w-7xl mx-auto px-4 pt-10">
         <div className="rounded-3xl bg-mint border border-primary/15 p-6 sm:p-8 flex flex-wrap items-center gap-5">
           <span className="w-14 h-14 rounded-2xl bg-primary text-white flex items-center justify-center"><HeartHandshake size={28} /></span>
-          <div className="flex-1 min-w-[240px]"><h2 className="text-xl font-black text-deep">بدور على رووم ميت يشاركك الإيجار؟</h2><p className="text-muted text-sm mt-1">مطابقة ذكية بتوضح أسباب التوافق — ميزانية وجامعة ونمط حياة. بياناتك لا تظهر إلا بعد قبولك.</p></div>
+          <div className="flex-1 min-w-[240px]"><h2 className="text-xl font-black text-heading">بدور على رووم ميت يشاركك الإيجار؟</h2><p className="text-muted text-sm mt-1">مطابقة ذكية بتوضح أسباب التوافق — ميزانية وجامعة ونمط حياة. بياناتك لا تظهر إلا بعد قبولك.</p></div>
           <button className={btnP + " !py-3"} onClick={() => ctx.user ? ctx.nav({ name: "roommates" }) : ctx.openAuth("register")}>اعرض مطابقاتي</button>
         </div>
       </section>
 
       {/* FAQ */}
       {!!boot?.faqs?.length && <section className="max-w-3xl mx-auto px-4 py-14">
-        <h2 className="text-2xl font-black text-deep text-center mb-6">أسئلة شائعة</h2>
+        <h2 className="text-2xl font-black text-heading text-center mb-6">أسئلة شائعة</h2>
         <div className="space-y-2.5">
           {(boot?.faqs || []).map((f: any, i: number) => (
             <div key={f.id} className={card + " overflow-hidden"}>
-              <button className="w-full flex items-center justify-between gap-3 px-5 py-4 text-start font-black text-deep text-[15px]" onClick={() => setOpenFaq(openFaq === i ? null : i)} aria-expanded={openFaq === i}>{f.q}<ChevronDown size={18} className={`text-primary shrink-0 transition ${openFaq === i ? "rotate-180" : ""}`} /></button>
+              <button className="w-full flex items-center justify-between gap-3 px-5 py-4 text-start font-black text-heading text-[15px]" onClick={() => setOpenFaq(openFaq === i ? null : i)} aria-expanded={openFaq === i}>{f.q}<ChevronDown size={18} className={`text-primary shrink-0 transition ${openFaq === i ? "rotate-180" : ""}`} /></button>
               {openFaq === i && <p className="px-5 pb-5 text-sm text-muted leading-relaxed">{f.a}</p>}
             </div>))}
         </div>
@@ -423,8 +455,8 @@ function SearchView({ ctx, initial }: { ctx: Ctx; initial?: any }) {
         <Field label="وصول"><input type="date" className={inp} value={f.checkIn} onChange={e => set({ checkIn: e.target.value })} /></Field>
         <Field label="مغادرة"><input type="date" className={inp} value={f.checkOut} onChange={e => set({ checkOut: e.target.value })} /></Field>
       </div>
-      <label className="flex items-center gap-2 text-sm font-bold text-deep bg-mint/60 rounded-xl px-3 py-2.5"><input type="checkbox" className="w-4 h-4 accent-[#087F8C]" checked={f.verified} onChange={e => set({ verified: e.target.checked })} /> موثّق فقط ✅</label>
-      <div><p className="text-[13px] font-bold text-deep mb-2">مرافق لازم تكون موجودة</p>
+      <label className="flex items-center gap-2 text-sm font-bold text-heading bg-mint/60 rounded-xl px-3 py-2.5"><input type="checkbox" className="w-4 h-4 accent-[#087F8C]" checked={f.verified} onChange={e => set({ verified: e.target.checked })} /> موثّق فقط ✅</label>
+      <div><p className="text-[13px] font-bold text-heading mb-2">مرافق لازم تكون موجودة</p>
         <div className="space-y-1.5 max-h-52 overflow-y-auto pe-1">{(s.amenities || []).map((a: string) => (
           <label key={a} className="flex items-center gap-2 text-[13px] text-muted hover:text-ink cursor-pointer"><input type="checkbox" className="w-4 h-4 accent-[#087F8C]" checked={(f.amenities || []).includes(a)} onChange={e => set({ amenities: e.target.checked ? [...(f.amenities || []), a] : (f.amenities || []).filter((x: string) => x !== a) })} />{a}</label>))}
         </div></div>
@@ -434,7 +466,7 @@ function SearchView({ ctx, initial }: { ctx: Ctx; initial?: any }) {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="flex flex-wrap items-center gap-3 mb-5">
-        <div><h1 className="text-2xl font-black text-deep">السكن المتاح</h1><p className="text-muted text-sm">{loading ? "جارٍ البحث…" : `${data?.total ?? 0} نتيجة من قاعدة البيانات`}{f.checkIn && f.checkOut ? ` • متاح فعليًا من ${fmtDate(f.checkIn)} إلى ${fmtDate(f.checkOut)}` : ""}</p></div>
+        <div><h1 className="text-2xl font-black text-heading">السكن المتاح</h1><p className="text-muted text-sm">{loading ? "جارٍ البحث…" : `${data?.total ?? 0} سكن متاح`}{f.checkIn && f.checkOut ? ` • متاح فعليًا من ${fmtDate(f.checkIn)} إلى ${fmtDate(f.checkOut)}` : ""}</p></div>
         <div className="ms-auto flex gap-2">
           <button className={btnS + " lg:hidden"} onClick={() => setFiltersOpen(true)}><SlidersHorizontal size={16} /> فلاتر</button>
           <select className={inp + " !w-auto"} value={f.sort} onChange={e => set({ sort: e.target.value })} aria-label="ترتيب">
@@ -452,7 +484,7 @@ function SearchView({ ctx, initial }: { ctx: Ctx; initial?: any }) {
                 {data.properties.map((p: any) => <PropertyCard key={p.id} ctx={ctx} p={p} availabilityDatesSelected={Boolean(f.checkIn && f.checkOut)} compare={compare} onCompare={id => setCompare(c => c.includes(id) ? c.filter(x => x !== id) : c.length >= 3 ? (ctx.toast("المقارنة بحد أقصى ٣ سكن", "err"), c) : [...c, id])} />)}
               </div>
               {data.pages > 1 && <div className="flex justify-center gap-2 mt-8">
-                {Array.from({ length: data.pages }).map((_, i) => <button key={i} onClick={() => set({ page: i + 1 })} className={`w-10 h-10 rounded-xl font-black ${f.page === i + 1 ? "bg-primary text-white" : "bg-white border border-line"}`}>{i + 1}</button>)}
+                {Array.from({ length: data.pages }).map((_, i) => <button key={i} onClick={() => set({ page: i + 1 })} className={`w-10 h-10 rounded-xl font-black ${f.page === i + 1 ? "bg-primary text-white" : "bg-surface border border-line"}`}>{i + 1}</button>)}
               </div>}
             </>}
         </div>
@@ -460,7 +492,7 @@ function SearchView({ ctx, initial }: { ctx: Ctx; initial?: any }) {
       {filtersOpen && <Modal title="فلاتر البحث" onClose={() => setFiltersOpen(false)} wide>{filters}<button className={btnP + " w-full mt-4"} onClick={() => setFiltersOpen(false)}>عرض النتائج</button></Modal>}
       {compare.length > 0 && <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:start-1/2 sm:-translate-x-1/2 z-[65] bg-deep text-white rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-3" style={{ insetInlineStart: "50%", transform: "translateX(50%)" }}>
         <Scale size={18} /><span className="text-sm font-bold">{compare.length} في المقارنة</span>
-        <button className="bg-accent text-deep text-sm font-black px-4 py-1.5 rounded-lg" onClick={() => setShowCompare(true)}>قارن الآن</button>
+        <button className="bg-accent text-[#123B40] text-sm font-black px-4 py-1.5 rounded-lg" onClick={() => setShowCompare(true)}>قارن الآن</button>
         <button className="text-white/70 text-xs underline" onClick={() => setCompare([])}>مسح</button>
       </div>}
       {showCompare && <Modal title="مقارنة السكن" onClose={() => setShowCompare(false)} wide>
@@ -475,7 +507,7 @@ function SearchView({ ctx, initial }: { ctx: Ctx; initial?: any }) {
             ["المنطقة", (p: any) => `${p.neighborhood}، ${p.city}`],
             ["عدد المرافق", (p: any) => `${(p.amenities || []).length} مرفق`],
             ["وحدات متاحة للتواريخ", (p: any) => String(p.availableUnits ?? p.units?.length ?? "—")],
-          ].map(([l, fn]: any) => <tr key={l} className="border-t border-line"><td className="p-2.5 text-muted font-bold">{l}</td>{comparedProps.map((p: any) => <td key={p.id} className="p-2.5 font-bold text-deep">{fn(p)}</td>)}</tr>)}
+          ].map(([l, fn]: any) => <tr key={l} className="border-t border-line"><td className="p-2.5 text-muted font-bold">{l}</td>{comparedProps.map((p: any) => <td key={p.id} className="p-2.5 font-bold text-heading">{fn(p)}</td>)}</tr>)}
           </tbody></table></div>
       </Modal>}
     </div>
@@ -493,6 +525,9 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
   const [quoteData, setQuoteData] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [msgOpen, setMsgOpen] = useState(false);
+  const [msgText, setMsgText] = useState("");
+  const [msgBusy, setMsgBusy] = useState(false);
   const [idemKey] = useState(() => "web-" + Math.random().toString(36).slice(2) + Date.now());
   const load = useCallback(async () => {
     try { const r = await api(`/api/properties?id=${id}&checkIn=${checkIn}&checkOut=${checkOut}`); setData(r); if (!unitId && r.property?.units?.[0]) setUnitId(r.property.units[0].id); }
@@ -526,10 +561,21 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
       ctx.nav(ctx.user.role === "owner" ? { name: "owner", tab: "bookings" } : { name: "dashboard" });
     } catch (e: any) { ctx.toast(e.message, "err"); } finally { setBusy(false); }
   };
-  const messageOwner = async () => {
+  const openMessage = () => {
     if (!ctx.user) return ctx.openAuth("login");
-    try { const r = await post("/api/social", { action: "start_conversation", propertyId: p.id, text: `أهلًا، مهتم بسكن «${p.title}» وحابب أستفسر عن التوفر من ${checkIn}.` }); ctx.nav({ name: "messages", id: r.conversation.id }); }
-    catch (e: any) { ctx.toast(e.message, "err"); }
+    setMsgText(`أهلًا، مهتم بسكن «${p.title}» وحابب أستفسر عن التوفر من ${checkIn}.`);
+    setMsgOpen(true);
+  };
+  const sendMessage = async () => {
+    const text = msgText.trim();
+    if (!text) return ctx.toast("اكتب رسالتك الأول", "err");
+    setMsgBusy(true);
+    try {
+      const r = await post("/api/social", { action: "start_conversation", propertyId: p.id, text });
+      setMsgOpen(false);
+      ctx.toast("اتبعتت رسالتك للمالك ✅");
+      ctx.nav({ name: "messages", id: r.conversation.id });
+    } catch (e: any) { ctx.toast(e.message, "err"); } finally { setMsgBusy(false); }
   };
   const copyPropertyLink = async () => {
     const shareUrl = new URL(window.location.href);
@@ -547,11 +593,11 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
       <button className="text-primary font-bold text-sm flex items-center gap-1 mb-4" onClick={() => ctx.nav({ name: "search" })}><ArrowLeft size={16} style={{ transform: "scaleX(-1)" }} /> رجوع لنتائج البحث</button>
       <div className="flex flex-wrap gap-3 items-start">
         <div className="flex-1 min-w-[260px]">
-          <h1 className="text-2xl sm:text-3xl font-black text-deep leading-snug">{p.title}</h1>
+          <h1 className="text-2xl sm:text-3xl font-black text-heading leading-snug">{p.title}</h1>
           <p className="text-muted mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <span className="flex items-center gap-1"><MapPin size={15} className="text-primary" />{p.neighborhood}، {p.city}</span>
             <span className="flex items-center gap-1"><GraduationCap size={15} className="text-primary" />{p.distanceKm} كم من {p.university}</span>
-            {p.rating && <span className="flex items-center gap-1 font-black text-deep"><Star size={15} className="fill-amber-400 text-amber-400" />{p.rating} ({p.reviewCount} تقييم حقيقي)</span>}
+            {p.rating && <span className="flex items-center gap-1 font-black text-heading"><Star size={15} className="fill-amber-400 text-amber-400" />{p.rating} ({p.reviewCount} تقييم حقيقي)</span>}
             <span className="flex items-center gap-1"><Eye size={15} />{p.views} مشاهدة</span>
           </p>
         </div>
@@ -576,39 +622,39 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
           </div>
 
           <section className={card + " p-5"}>
-            <h2 className="font-black text-deep text-lg mb-2">عن السكن</h2>
+            <h2 className="font-black text-heading text-lg mb-2">عن السكن</h2>
             <div className="flex flex-wrap gap-2 mb-3">{[p.type, `مخصص: ${p.gender}`, `الحالة: منشور ومتاح`].map(x => <span key={x} className="bg-mint text-primary-dark text-xs font-bold px-3 py-1 rounded-full">{x}</span>)}</div>
             <p className="text-muted leading-relaxed text-[15px]">{p.description}</p>
-            {p.rules && <><h3 className="font-black text-deep mt-5 mb-1.5">قوانين السكن</h3><p className="text-muted text-sm leading-relaxed">{p.rules}</p></>}
+            {p.rules && <><h3 className="font-black text-heading mt-5 mb-1.5">قوانين السكن</h3><p className="text-muted text-sm leading-relaxed">{p.rules}</p></>}
           </section>
 
           <section className={card + " p-5"}>
-            <h2 className="font-black text-deep text-lg mb-3.5">المرافق والخدمات</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">{(p.amenities || []).map((a: string) => { const I = AMENITY_ICON[a] || CheckCircle2; return <span key={a} className="flex items-center gap-2 bg-slate-50 border border-line/60 rounded-xl px-3 py-2.5 text-sm font-bold text-deep"><I size={17} className="text-primary shrink-0" />{a}</span>; })}</div>
+            <h2 className="font-black text-heading text-lg mb-3.5">المرافق والخدمات</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">{(p.amenities || []).map((a: string) => { const I = AMENITY_ICON[a] || CheckCircle2; return <span key={a} className="flex items-center gap-2 bg-soft border border-line/60 rounded-xl px-3 py-2.5 text-sm font-bold text-heading"><I size={17} className="text-primary shrink-0" />{a}</span>; })}</div>
           </section>
 
           <section className={card + " p-5"}>
-            <h2 className="font-black text-deep text-lg mb-3.5">الغرف والوحدات — الإتاحة للتواريخ المختارة</h2>
+            <h2 className="font-black text-heading text-lg mb-3.5">الغرف والوحدات — الإتاحة للتواريخ المختارة</h2>
             <div className="space-y-3">{(p.units || []).map((u: any) => (
-              <button key={u.id} onClick={() => setUnitId(u.id)} className={`w-full text-start rounded-2xl border-2 p-4 transition ${unitId === u.id ? "border-primary bg-mint/50" : "border-line bg-white hover:border-primary/50"}`}>
+              <button key={u.id} onClick={() => setUnitId(u.id)} className={`w-full text-start rounded-2xl border-2 p-4 transition ${unitId === u.id ? "border-primary bg-mint/50" : "border-line bg-surface hover:border-primary/50"}`}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-black text-deep">{u.name}</span>
-                  <span className="text-[11px] bg-slate-100 font-bold px-2 py-0.5 rounded-full text-muted">{u.unitType}</span>
+                  <span className="font-black text-heading">{u.name}</span>
+                  <span className="text-[11px] bg-soft font-bold px-2 py-0.5 rounded-full text-muted">{u.unitType}</span>
                   <span className={`ms-auto text-[11px] font-black px-2.5 py-1 rounded-full ${u.freeBeds > 0 ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700"}`}>{u.freeBeds > 0 ? `متاح (${u.freeBeds} من ${u.totalBeds})` : "ممتلئ بالتواريخ دي"}</span>
                 </div>
                 <p className="text-[13px] text-muted mt-1.5 flex flex-wrap gap-x-4"><span>شهريًا: <b className="text-primary">{egp(u.monthlyPrice)}</b></span><span>تأمين: {egp(u.deposit)}</span><span>تنظيف: {egp(u.cleaningFee)}</span><span>سعة: {u.capacity} {u.capacity > 1 ? "أفراد" : "فرد"}</span><span>من {fmtDate(u.availableFrom)}</span><span>خصم ترم: {u.semesterDiscountPct}٪</span></p>
               </button>))}
             </div>
-            {(data.bookedRanges || []).length > 0 && <div className="mt-4"><h3 className="font-bold text-deep text-sm mb-1.5 flex items-center gap-1.5"><Clock size={15} className="text-primary" /> فترات محجوزة فعلًا</h3>
+            {(data.bookedRanges || []).length > 0 && <div className="mt-4"><h3 className="font-bold text-heading text-sm mb-1.5 flex items-center gap-1.5"><Clock size={15} className="text-primary" /> فترات محجوزة فعلًا</h3>
               <div className="flex flex-wrap gap-1.5">{data.bookedRanges.map((r: any, i: number) => <span key={i} className="text-[11px] bg-red-50 text-red-700 border border-red-100 font-bold px-2.5 py-1 rounded-full">{fmtDate(r.checkIn)} ← {fmtDate(r.checkOut)}</span>)}</div></div>}
           </section>
 
           <section className={card + " p-5"}>
-            <h2 className="font-black text-deep text-lg mb-1">التقييمات الحقيقية {p.rating && <span className="text-primary">⭐ {p.rating}</span>}</h2>
+            <h2 className="font-black text-heading text-lg mb-1">التقييمات الحقيقية {p.rating && <span className="text-primary">⭐ {p.rating}</span>}</h2>
             <p className="text-xs text-muted mb-4">التقييم متاح فقط للطلاب أصحاب الإقامات المكتملة — عشان كده التقييمات هنا موثوقة.</p>
             {(data.reviews || []).length === 0 ? <p className="text-muted text-sm">لا توجد تقييمات لهذا السكن بعد.</p> : <div className="space-y-4">{data.reviews.map((r: any) => (
               <div key={r.id} className="border-b border-line last:border-0 pb-4">
-                <div className="flex items-center gap-3"><Avatar name={r.student?.name || ""} size={36} /><div><p className="font-black text-deep text-sm">{r.student?.name} <span className="text-muted font-medium text-xs">{r.student?.university}</span></p><Stars v={r.rating} size={14} /></div><span className="ms-auto text-[11px] text-muted">{fmtDate(r.createdAt)}</span></div>
+                <div className="flex items-center gap-3"><Avatar name={r.student?.name || ""} size={36} /><div><p className="font-black text-heading text-sm">{r.student?.name} <span className="text-muted font-medium text-xs">{r.student?.university}</span></p><Stars v={r.rating} size={14} /></div><span className="ms-auto text-[11px] text-muted">{fmtDate(r.createdAt)}</span></div>
                 <p className="text-sm text-muted mt-2 leading-relaxed">{r.text}</p>
                 {r.ownerResponse && <p className="bg-mint/60 rounded-xl p-3 text-[13px] mt-2"><b className="text-primary-dark">رد المالك:</b> {r.ownerResponse}</p>}
               </div>))}</div>}
@@ -617,11 +663,11 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
           <section className={card + " p-5 flex flex-wrap items-center gap-4"}>
             <Avatar name={p.owner?.name || ""} size={54} />
             <div className="flex-1 min-w-[180px]">
-              <p className="font-black text-deep">{p.owner?.name} {p.owner?.isVerified && <span className="text-primary text-xs font-black">مالك موثّق ✅</span>}</p>
+              <p className="font-black text-heading">{p.owner?.name} {p.owner?.isVerified && <span className="text-primary text-xs font-black">مالك موثّق ✅</span>}</p>
               <p className="text-xs text-muted">عضو منذ {fmtDate(p.owner?.createdAt)}</p>
               {p.isVerified && data.verifications?.length > 0 && <p className="text-xs text-primary-dark font-bold mt-1 flex items-center gap-1"><BadgeCheck size={14} /> آخر توثيق: {data.verifications[0].type} — {fmtDate(data.verifications[0].reviewedAt)}</p>}
             </div>
-            <button className={btnS} onClick={messageOwner}><MessageCircle size={16} /> مراسلة المالك</button>
+            <button className={btnS} onClick={openMessage}><MessageCircle size={16} /> مراسلة المالك</button>
           </section>
           <p className="text-xs text-muted flex items-center gap-1.5"><ShieldCheck size={14} className="text-primary" /> {p.addressNote} — العنوان التفصيلي وبيانات الاتصال لا تظهر إلا بعد تأكيد الحجز حمايةً للخصوصية.</p>
         </div>
@@ -631,9 +677,9 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
           <div className={card + " p-5 space-y-4 shadow-lg shadow-deep/5"}>
             <div className="flex items-end justify-between">
               <div><span className="text-xs text-muted block">الوحدة المختارة</span><span className="font-black text-primary text-2xl">{unit ? egp(unit.monthlyPrice) : "—"}</span><span className="text-muted text-sm"> / شهر</span></div>
-              {p.rating && <span className="font-black text-deep flex items-center gap-1"><Star size={16} className="fill-amber-400 text-amber-400" />{p.rating}</span>}
+              {p.rating && <span className="font-black text-heading flex items-center gap-1"><Star size={16} className="fill-amber-400 text-amber-400" />{p.rating}</span>}
             </div>
-            <p className="text-sm font-bold text-deep bg-slate-50 rounded-lg px-3 py-2">{unit?.name || "اختار وحدة من القائمة"}</p>
+            <p className="text-sm font-bold text-heading bg-soft rounded-lg px-3 py-2">{unit?.name || "اختار وحدة من القائمة"}</p>
             <div className="grid grid-cols-2 gap-3">
               <Field label="تاريخ الوصول"><input type="date" className={inp} value={checkIn} min={today()} onChange={e => setCheckIn(e.target.value)} /></Field>
               <Field label="تاريخ المغادرة"><input type="date" className={inp} value={checkOut} min={addDays(checkIn, 14)} onChange={e => setCheckOut(e.target.value)} /></Field>
@@ -642,12 +688,12 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
               <select className={inp} value={guests} onChange={e => setGuests(Number(e.target.value))}>{[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select>
             </Field>
             <Field label="ملاحظات للمالك (اختياري)"><input className={inp} value={notes} onChange={e => setNotes(e.target.value)} placeholder="مثال: أفضل سرير سفلي…" /></Field>
-            {quoteData ? <QuoteBox q={quoteData} settings={ctx.settings} /> : <p className="text-sm text-muted bg-slate-50 rounded-xl p-3">اختار وحدة وتواريخ صحيحة (حد أدنى ١٤ يوم) عشان يظهر السعر المفصل.</p>}
+            {quoteData ? <QuoteBox q={quoteData} settings={ctx.settings} /> : <p className="text-sm text-muted bg-soft rounded-xl p-3">اختار وحدة وتواريخ صحيحة (حد أدنى ١٤ يوم) عشان يظهر السعر المفصل.</p>}
             <button className={btnP + " w-full !py-3.5 !text-base"} disabled={busy || !unit || unit.freeBeds <= 0} onClick={book}>
               {unit && unit.freeBeds <= 0 ? "الوحدة ممتلئة في التواريخ دي" : busy ? "جارٍ إرسال الطلب…" : "اطلب الحجز — بدون دفع الآن"}
             </button>
             <p className="text-[11px] text-muted text-center leading-relaxed">طلبك بيروح للمالك للمراجعة. الدفع الإلكتروني غير مفعّل حاليًا؛ موافقة المالك وحدها لا تؤكد حجزًا مدفوعًا، ولا تُدخل بيانات بطاقة.</p>
-            <button className={btnS + " w-full"} onClick={messageOwner}><MessageCircle size={16} /> اسأل المالك قبل الحجز</button>
+            <button className={btnS + " w-full"} onClick={openMessage}><MessageCircle size={16} /> اسأل المالك قبل الحجز</button>
           </div>
           <div className="bg-mint/70 border border-primary/10 rounded-2xl p-4 mt-3 text-[12px] text-primary-dark space-y-1.5">
             <p className="flex gap-1.5"><ShieldCheck size={15} /> التأمين بيرجع لك كامل بعد تسليم السكن بحالته.</p>
@@ -656,6 +702,16 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
           </div>
         </aside>
       </div>
+      {msgOpen && <Modal title="رسالة للمالك" onClose={() => setMsgOpen(false)}>
+        <div className="space-y-4">
+          <p className="text-xs text-muted">الرسالة بتوصل لصاحب السكن جوه المنصة. عدّلها براحتك قبل الإرسال — مفيش حاجة بتتبعت لوحدها.</p>
+          <Field label="نص الرسالة"><textarea className={inp} rows={4} value={msgText} onChange={e => setMsgText(e.target.value)} /></Field>
+          <div className="flex gap-2">
+            <button className={btnP + " flex-1"} disabled={msgBusy} onClick={sendMessage}>{msgBusy ? "جارٍ الإرسال…" : "إرسال"}</button>
+            <button className={btnS} disabled={msgBusy} onClick={() => setMsgOpen(false)}>إلغاء</button>
+          </div>
+        </div>
+      </Modal>}
       {reportOpen && <ReportModal ctx={ctx} propertyId={p.id} onClose={() => setReportOpen(false)} />}
     </div>
   );
@@ -675,16 +731,16 @@ function ReportModal({ ctx, propertyId, onClose }: any) {
 function HowView({ ctx, boot }: any) {
   const s = boot?.settings || {};
   return <div className="max-w-5xl mx-auto px-4 py-10">
-    <h1 className="text-3xl font-black text-deep text-center">كيف يعمل سكني؟</h1>
+    <h1 className="text-3xl font-black text-heading text-center">كيف يعمل سكني؟</h1>
     <p className="text-muted text-center mt-2 mb-10">منصة مصرية مصممة لطالب دمياط ورأس البر من أول سنة لحد التخرج</p>
     <div className="grid md:grid-cols-2 gap-5">
-      <div className={card + " p-6"}><GraduationCap className="text-primary mb-3" size={30} /><h2 className="font-black text-deep text-lg mb-3">للطالب</h2>
+      <div className={card + " p-6"}><GraduationCap className="text-primary mb-3" size={30} /><h2 className="font-black text-heading text-lg mb-3">للطالب</h2>
         <ol className="space-y-3 text-sm text-muted leading-relaxed list-none">
           {["ابحث حسب المدينة والجامعة والميزانية والمرافق.", "راجع بيانات كل إعلان والأسعار التي أدخلها المالك.", "أرسل طلب حجز إلى المالك وتابع حالته من حسابك.", "الدفع الإلكتروني غير مفعّل حاليًا؛ لا تُدخل بيانات بطاقة أو محفظة.", "يمكن إضافة تقييم بعد تسجيل إقامة مكتملة على المنصة."].map((x, i) => <li key={i} className="flex gap-2.5"><span className="w-6 h-6 rounded-full bg-mint text-primary font-black text-xs flex items-center justify-center shrink-0">{i + 1}</span>{x}</li>)}
         </ol>
         <button className={btnP + " mt-5"} onClick={() => ctx.nav({ name: "search" })}>ابحث عن سكنك</button>
       </div>
-      <div className={card + " p-6"}><Building2 className="text-primary mb-3" size={30} /><h2 className="font-black text-deep text-lg mb-3">للمالك</h2>
+      <div className={card + " p-6"}><Building2 className="text-primary mb-3" size={30} /><h2 className="font-black text-heading text-lg mb-3">للمالك</h2>
         <ol className="space-y-3 text-sm text-muted leading-relaxed list-none">
           {["أدخل بيانات السكن والوحدات والأسعار، ثم أرسل الإعلان للمراجعة.", "ارفع مستندات الهوية والملكية أو حق التأجير؛ لا تظهر شارة التوثيق قبل المراجعة.", "تابع طلبات الحجز وتواصل مع الطلاب من لوحة المالك.", "حدّث الأسعار والتوافر، وتظهر التغييرات بعد نشر الإعلان.", `العمولة الحالية ${s.commissionPct ?? 0}٪؛ راجع الشروط المعروضة قبل نشر أي إعلان.`].map((x, i) => <li key={i} className="flex gap-2.5"><span className="w-6 h-6 rounded-full bg-mint text-primary font-black text-xs flex items-center justify-center shrink-0">{i + 1}</span>{x}</li>)}
         </ol>
@@ -692,7 +748,7 @@ function HowView({ ctx, boot }: any) {
       </div>
     </div>
     <div className={card + " p-6 mt-5"}>
-      <h2 className="font-black text-deep text-lg mb-3">الدفع وشروط الإلغاء</h2>
+      <h2 className="font-black text-heading text-lg mb-3">الدفع وشروط الإلغاء</h2>
       <p className="text-sm text-muted leading-relaxed">الدفع الإلكتروني والاسترداد عبر المنصة غير مفعّلين حاليًا. لا تُدخل بيانات دفع. اتفق مع المالك على شروط الإقامة قبل إرسال طلب الحجز.</p>
     </div>
     <div className="text-center mt-8"><button className={btnS} onClick={() => ctx.user ? ctx.nav({ name: "support" }) : ctx.openAuth("register")}>لسه عندك سؤال؟ كلمنا في الدعم</button></div>
@@ -701,7 +757,7 @@ function HowView({ ctx, boot }: any) {
 
 function OwnersInfo({ ctx }: { ctx: Ctx }) {
   const s = ctx.settings || {};
-  const start = () => ctx.user?.role === "owner" || ctx.user?.role === "admin" ? ctx.nav({ name: "owner", tab: "new" }) : ctx.user ? ctx.toast("حسابك الحالي طالب — سجّل حساب مالك منفصل لعرض السكن", "err") : ctx.openAuth("register");
+  const start = () => ctx.user?.role === "owner" || ctx.user?.role === "admin" ? ctx.nav({ name: "owner", tab: "new" }) : ctx.user ? ctx.toast("حسابك الحالي طالب — سجّل حساب مالك منفصل لعرض السكن", "err") : ctx.openAuth("register", "owner");
   return <div className="max-w-6xl mx-auto px-4 py-10">
     <div className="bg-deep rounded-3xl text-white p-7 sm:p-10 flex flex-wrap gap-6 items-center relative overflow-hidden">
       <Building2 size={170} className="absolute -bottom-8 -start-8 text-white/5" />
@@ -710,19 +766,19 @@ function OwnersInfo({ ctx }: { ctx: Ctx }) {
         <p className="text-white/75 mt-3 leading-relaxed">حوّلها لسكن طلابي بدخل شهري منتظم طوال العام الدراسي. طلاب جامعة دمياط وحورس والمعاهد بيدوّروا على سكن زي بتاعك دلوقتي — من غير وسطاء ولا إعلانات عشوائية.</p>
         <div className="flex flex-wrap gap-5 mt-5 text-sm"><span>إدارة الوحدات والأسعار من لوحة المالك</span><span>مراجعة الإعلانات قبل النشر</span><span>متابعة طلبات الحجز من حسابك</span></div>
       </div>
-      <button className="bg-accent text-deep font-black px-7 py-3.5 rounded-2xl text-lg relative hover:brightness-105 transition" onClick={start}>أضف سكنك مجانًا</button>
+      <button className="bg-accent text-[#123B40] font-black px-7 py-3.5 rounded-2xl text-lg relative hover:brightness-105 transition" onClick={start}>أضف سكنك مجانًا</button>
     </div>
     <div className="grid sm:grid-cols-3 gap-4 mt-6">
       {[{ i: ShieldCheck, t: "توثيق يبني الثقة", d: "ارفع مستندات الملكية مرة واحدة، وخد شارة «موثّق» اللي بتضاعف طلبات الحجز." }, { i: CalendarDays, t: "تحكم كامل في الإتاحة", d: "حدد الأسِرّة والأسعار وفترات التوفر — والنظام بيمنع أي حجز مزدوج تلقائيًا." }, { i: Wallet, t: "حسابات واضحة", d: "شوف إيرادك الصافي بعد العمولة لكل سكن، وتابع حجوزاتك ومشاهداتك من لوحة واحدة." }].map(x => (
-        <div key={x.t} className={card + " p-5"}><x.i className="text-primary mb-2.5" size={26} /><h3 className="font-black text-deep">{x.t}</h3><p className="text-sm text-muted mt-1 leading-relaxed">{x.d}</p></div>))}
+        <div key={x.t} className={card + " p-5"}><x.i className="text-primary mb-2.5" size={26} /><h3 className="font-black text-heading">{x.t}</h3><p className="text-sm text-muted mt-1 leading-relaxed">{x.d}</p></div>))}
     </div>
     <div className={card + " p-6 mt-5"}>
-      <h2 className="font-black text-deep text-lg mb-3">خطوات البدء (١٠ دقائق)</h2>
+      <h2 className="font-black text-heading text-lg mb-3">خطوات البدء (١٠ دقائق)</h2>
       <div className="grid sm:grid-cols-4 gap-3 text-center">
         {["أنشئ حساب مالك", "أضف السكن والغرف والأسعار", "قدّم مستندات التوثيق", "استقبل طلبات الطلاب"].map((x, i) => (
-          <div key={x} className="bg-mint/60 rounded-2xl p-4"><span className="w-8 h-8 rounded-full bg-primary text-white font-black inline-flex items-center justify-center">{i + 1}</span><p className="font-bold text-deep text-sm mt-2">{x}</p></div>))}
+          <div key={x} className="bg-mint/60 rounded-2xl p-4"><span className="w-8 h-8 rounded-full bg-primary text-white font-black inline-flex items-center justify-center">{i + 1}</span><p className="font-bold text-heading text-sm mt-2">{x}</p></div>))}
       </div>
       <button className={btnP + " mt-5"} onClick={start}>ابدأ دلوقتي</button>
     </div>
   </div>;
-}
+  }
