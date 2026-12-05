@@ -117,10 +117,10 @@ export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any;
             {b.refundAmount > 0 && <span className="text-violet-700">المسترد: <b>{egp(b.refundAmount)}</b></span>}
           </div>
           {perspective === "owner" && accepted && commission && <div className="mt-2.5 rounded-xl bg-amber-50 border border-amber-200 p-3 text-[13px] space-y-1">
-            <p className="font-black text-heading">عمولة المنصة ({commission.pct}٪ من الإيجار): <span className="text-primary">{egp(commission.amount)}</span> <span className={`ms-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${commission.paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{commission.paid ? "مدفوعة" : "مستحقة"}</span></p>
-            <p className="text-muted">طريقة الدفع: إنستاباي — {b.commissionPayNumber ? <b dir="ltr" className="text-ink">{b.commissionPayNumber}</b> : "هيتم إضافة الرقم قريبًا"}</p>
+            <p className="font-black text-slate-900">عمولة المنصة ({commission.pct}٪ من الإيجار): <span className="text-emerald-800">{egp(commission.amount)}</span> <span className={`ms-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${commission.paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{commission.paid ? "مدفوعة" : "مستحقة"}</span></p>
+            <p className="text-slate-700">طريقة الدفع: إنستاباي — {b.commissionPayNumber ? <b dir="ltr" className="text-slate-900">{b.commissionPayNumber}</b> : "هيتم إضافة الرقم قريبًا"}</p>
             {!commission.paid && <button className={btnS} onClick={markPaid}>تم دفع العمولة</button>}
-            <p className="text-[11px] text-muted">الحجز مقبول سواء دفعت العمولة الآن أو لاحقًا.</p>
+            <p className="text-[11px] text-slate-600">الحجز مقبول سواء دفعت العمولة الآن أو لاحقًا.</p>
           </div>}
           <details className="mt-2"><summary className="text-xs text-primary font-bold cursor-pointer">سجل حالة الحجز</summary>
             <div className="mt-1.5 space-y-1 border-s-2 border-mint ps-3">{(b.history || []).map((h: any, i: number) => <p key={i} className="text-[11px] text-muted"><b className="text-heading">{BOOKING_STATUS[h.status]?.ar || h.status}</b> — {h.by} • {new Date(h.at).toLocaleDateString("ar-EG")}{h.note ? ` • ${h.note}` : ""}</p>)}</div>
