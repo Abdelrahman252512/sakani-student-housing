@@ -15,33 +15,33 @@ export function PropertyCard({ ctx, p, onFavToggle, compare, onCompare, availabi
     catch (err: any) { ctx.toast(err.message, "err"); }
   };
   return (
-    <article className="bg-white rounded-2xl border border-line overflow-hidden hover:shadow-xl hover:shadow-deep/10 hover:-translate-y-1 transition-all cursor-pointer group" onClick={() => ctx.nav({ name: "property", id: p.id })}>
+    <article className="bg-surface rounded-2xl border border-line overflow-hidden hover:shadow-xl hover:shadow-deep/10 hover:-translate-y-1 transition-all cursor-pointer group" onClick={() => ctx.nav({ name: "property", id: p.id })}>
       <div className="relative h-52 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={p.images?.[0]} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" loading="lazy" />
         <div className="absolute top-3 inset-inline-start-3 flex gap-2" style={{ insetInlineStart: 12 }}>
           {p.isVerified && <VerifiedBadge small />}
-          {p.featured && <span className="rounded-full bg-accent text-deep text-[10px] font-black px-2 py-0.5">مميز</span>}
+          {p.featured && <span className="rounded-full bg-accent text-[#123B40] text-[10px] font-black px-2 py-0.5">مميز</span>}
         </div>
         <button onClick={toggleFav} className="absolute top-3 bg-white/90 backdrop-blur p-2 rounded-full shadow hover:scale-110 transition" style={{ insetInlineEnd: 12 }} aria-label="مفضلة">
-          <Heart size={17} className={fav ? "fill-red-500 text-red-500" : "text-muted"} />
+          <Heart size={17} className={fav ? "fill-red-500 text-red-500" : "text-[#667580]"} />
         </button>
         <span className="absolute bottom-3 bg-deep/80 text-white text-[11px] font-bold px-2.5 py-1 rounded-full backdrop-blur" style={{ insetInlineStart: 12 }}>{p.type} • {p.gender}</span>
         {onCompare && (
-          <button onClick={e => { e.stopPropagation(); onCompare(p.id); }} className={`absolute bottom-3 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full ${compare?.includes(p.id) ? "bg-primary text-white" : "bg-white/90 text-deep"}`} style={{ insetInlineEnd: 12 }}>
+          <button onClick={e => { e.stopPropagation(); onCompare(p.id); }} className={`absolute bottom-3 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full ${compare?.includes(p.id) ? "bg-primary text-white" : "bg-white/90 text-[#123B40]"}`} style={{ insetInlineEnd: 12 }}>
             <Scale size={12} /> {compare?.includes(p.id) ? "في المقارنة" : "قارن"}
           </button>
         )}
       </div>
       <div className="p-4">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-black text-deep leading-snug line-clamp-2 min-h-[44px]">{p.title}</h3>
-          {p.rating !== null && p.rating !== undefined && <span className="flex items-center gap-1 text-sm font-black text-deep shrink-0"><Star size={15} className="fill-amber-400 text-amber-400" />{p.rating}<span className="text-muted font-medium text-xs">({p.reviewCount})</span></span>}
+          <h3 className="font-black text-heading leading-snug line-clamp-2 min-h-[44px]">{p.title}</h3>
+          {p.rating !== null && p.rating !== undefined && <span className="flex items-center gap-1 text-sm font-black text-heading shrink-0"><Star size={15} className="fill-amber-400 text-amber-400" />{p.rating}<span className="text-muted font-medium text-xs">({p.reviewCount})</span></span>}
         </div>
         <p className="flex items-center gap-1.5 text-[13px] text-muted mt-1"><MapPin size={14} className="text-primary" />{p.neighborhood}، {p.city}</p>
         <p className="flex items-center gap-1.5 text-[13px] text-muted"><BedDouble size={14} className="text-primary" />يبعد {p.distanceKm} كم عن {p.university} • {p.units?.length || 0} وحدة</p>
         {availabilityDatesSelected && <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-mint px-2 py-1 text-[11px] font-bold text-primary-dark"><CheckCircle2 size={13} />متاح للفترة: {Number(p.availableUnits || 0)} من {p.units?.length || 0} وحدة</p>}
-        <div className="flex flex-wrap gap-1 mt-2.5">{(p.amenities || []).slice(0, 3).map((a: string) => <span key={a} className="bg-mint text-primary-dark text-[10px] font-bold px-2 py-0.5 rounded-full">{a}</span>)}{(p.amenities?.length || 0) > 3 && <span className="bg-slate-100 text-muted text-[10px] font-bold px-2 py-0.5 rounded-full">+{p.amenities.length - 3}</span>}</div>
+        <div className="flex flex-wrap gap-1 mt-2.5">{(p.amenities || []).slice(0, 3).map((a: string) => <span key={a} className="bg-mint text-primary-dark text-[10px] font-bold px-2 py-0.5 rounded-full">{a}</span>)}{(p.amenities?.length || 0) > 3 && <span className="bg-soft text-muted text-[10px] font-bold px-2 py-0.5 rounded-full">+{p.amenities.length - 3}</span>}</div>
         <div className="flex items-end justify-between mt-3 pt-3 border-t border-line">
           <div><span className="text-[11px] text-muted block">يبدأ من</span><span className="font-black text-primary text-lg">{egp(p.minPrice)}</span><span className="text-muted text-xs"> / شهريًا</span></div>
           <span className="flex items-center gap-1 text-[11px] text-muted"><Eye size={13} />{p.views}</span>
@@ -52,10 +52,10 @@ export function PropertyCard({ ctx, p, onFavToggle, compare, onCompare, availabi
 }
 
 export function QuoteBox({ q, settings }: { q: any; settings: any }) {
-  const Row = ({ l, v, bold, neg }: any) => <div className={`flex justify-between text-sm ${bold ? "font-black text-deep text-base" : "text-muted"}`}><span>{l}</span><span className={neg ? "text-emerald-600 font-bold" : bold ? "text-primary" : "font-bold text-ink"}>{neg ? "− " : ""}{egp(v)}</span></div>;
+  const Row = ({ l, v, bold, neg }: any) => <div className={`flex justify-between text-sm ${bold ? "font-black text-heading text-base" : "text-muted"}`}><span>{l}</span><span className={neg ? "text-emerald-600 font-bold" : bold ? "text-primary" : "font-bold text-ink"}>{neg ? "− " : ""}{egp(v)}</span></div>;
   return (
     <div className="bg-mint/60 border border-primary/15 rounded-2xl p-4 space-y-2">
-      <p className="font-black text-deep flex justify-between"><span>تفصيل السعر (محسوب من الخادم)</span><span className="text-xs bg-white px-2 py-0.5 rounded-full border border-line font-bold">{q.nights} ليلة ≈ {q.months} شهر</span></p>
+      <p className="font-black text-heading flex justify-between"><span>تفصيل السعر (محسوب من الخادم)</span><span className="text-xs bg-surface px-2 py-0.5 rounded-full border border-line font-bold">{q.nights} ليلة ≈ {q.months} شهر</span></p>
       <Row l={`الإيجار (${egp(q.monthlyPrice)} × ${q.months} شهر)`} v={q.rentSubtotal} />
       {q.discount > 0 && <Row l="خصم الفصل الدراسي (إقامة ٤ شهور+)" v={q.discount} neg />}
       <Row l={`رسوم خدمة سكني (${settings?.serviceFeePct ?? 0}٪)`} v={q.serviceFee} />
@@ -107,22 +107,22 @@ export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any;
     try { const r = await post("/api/social", { action: "start_conversation", propertyId: b.propertyId }); ctx.nav({ name: "messages", id: r.conversation.id }); }
     catch (e: any) { ctx.toast(e.message, "err"); }
   };
-  const st = BOOKING_STATUS[b.status] || { ar: b.status, cls: "bg-slate-100" };
+  const st = BOOKING_STATUS[b.status] || { ar: b.status, cls: "bg-soft" };
   return (
-    <div className="bg-white rounded-2xl border border-line p-4 sm:p-5">
+    <div className="bg-surface rounded-2xl border border-line p-4 sm:p-5">
       <div className="flex flex-wrap gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={b.property?.images?.[0]} alt="" className="w-full sm:w-36 h-32 sm:h-28 object-cover rounded-xl cursor-pointer" onClick={() => ctx.nav({ name: "property", id: b.propertyId })} />
         <div className="flex-1 min-w-[240px]">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-black text-deep cursor-pointer hover:text-primary" onClick={() => ctx.nav({ name: "property", id: b.propertyId })}>{b.property?.title}</span>
+            <span className="font-black text-heading cursor-pointer hover:text-primary" onClick={() => ctx.nav({ name: "property", id: b.propertyId })}>{b.property?.title}</span>
             <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${st.cls}`}>{st.ar}</span>
-            <span className="text-[11px] bg-slate-100 px-2 py-1 rounded-full font-bold text-muted" dir="ltr">{b.code}</span>
+            <span className="text-[11px] bg-soft px-2 py-1 rounded-full font-bold text-muted" dir="ltr">{b.code}</span>
           </div>
           <p className="text-[13px] text-muted mt-1">{b.unit?.name} • {b.guests} {b.guests > 1 ? "أفراد" : "فرد"} • من {fmtDate(b.checkIn)} إلى {fmtDate(b.checkOut)}</p>
           {perspective !== "student" && <p className="text-[13px] text-muted flex items-center gap-2 mt-1"><Avatar name={b.student?.name || ""} size={22} /> الطالب: <b className="text-ink">{b.student?.name}</b> {b.student?.university && `— ${b.student.university}`} {b.status === "confirmed" && <span dir="ltr" className="font-bold text-primary">{b.student?.phone}</span>}</p>}
           {perspective === "student" && <p className="text-[13px] text-muted mt-1">المالك: <b className="text-ink">{b.owner?.name}</b>{b.status === "confirmed" && <> • <span dir="ltr" className="font-bold text-primary">{b.owner?.phone}</span> • العنوان: {b.property?.neighborhood}، {b.property?.city} (التفصيلي مع المالك)</>}</p>}
-          {b.notes && <p className="text-[13px] bg-slate-50 rounded-lg px-3 py-2 mt-2 text-muted">📝 {b.notes}</p>}
+          {b.notes && <p className="text-[13px] bg-soft rounded-lg px-3 py-2 mt-2 text-muted">📝 {b.notes}</p>}
           <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2.5 text-[13px]">
             <span>الإجمالي: <b className="text-primary">{egp(b.total)}</b></span>
             <span>الدفعة الأولى: <b>{egp(b.payableNow)}</b></span>
@@ -131,7 +131,7 @@ export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any;
           </div>
           {b.payments?.length > 0 && <div className="mt-2 space-y-1">{b.payments.map((p: any) => <p key={p.id} className="text-[11px] text-muted flex gap-2"><CreditCard size={13} /> {egp(Math.abs(p.amount))} — {PAY_STATUS[p.status] || p.status} <span dir="ltr">{p.ref}</span></p>)}</div>}
           <details className="mt-2"><summary className="text-xs text-primary font-bold cursor-pointer">سجل حالة الحجز</summary>
-            <div className="mt-1.5 space-y-1 border-s-2 border-mint ps-3">{(b.history || []).map((h: any, i: number) => <p key={i} className="text-[11px] text-muted"><b className="text-deep">{BOOKING_STATUS[h.status]?.ar || h.status}</b> — {h.by} • {new Date(h.at).toLocaleDateString("ar-EG")}{h.note ? ` • ${h.note}` : ""}</p>)}</div>
+            <div className="mt-1.5 space-y-1 border-s-2 border-mint ps-3">{(b.history || []).map((h: any, i: number) => <p key={i} className="text-[11px] text-muted"><b className="text-heading">{BOOKING_STATUS[h.status]?.ar || h.status}</b> — {h.by} • {new Date(h.at).toLocaleDateString("ar-EG")}{h.note ? ` • ${h.note}` : ""}</p>)}</div>
           </details>
         </div>
       </div>
