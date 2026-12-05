@@ -1,24 +1,29 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { X, Star, BadgeCheck, Loader2, Inbox } from "lucide-react";
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 
-export const inp = "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/25 outline-none transition disabled:bg-slate-50";
-export const lbl = "block text-[13px] font-bold text-deep mb-1.5";
+export const inp = "w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-primary focus:ring-2 focus:ring-primary/25 outline-none transition disabled:bg-soft";
+export const lbl = "block text-[13px] font-bold text-heading mb-1.5";
 export const btnP = "inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-dark text-white font-bold text-sm px-5 py-2.5 transition disabled:opacity-50 disabled:pointer-events-none shadow-sm shadow-primary/20";
-export const btnS = "inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white hover:border-primary hover:text-primary font-bold text-sm px-4 py-2.5 transition disabled:opacity-50";
+export const btnS = "inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface hover:border-primary hover:text-primary font-bold text-sm px-4 py-2.5 transition disabled:opacity-50";
 export const btnD = "inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm px-4 py-2.5 transition disabled:opacity-50";
-export const card = "bg-white rounded-2xl border border-line shadow-[0_1px_3px_rgba(18,59,64,.05)]";
+export const card = "bg-surface rounded-2xl border border-line shadow-[0_1px_3px_rgba(18,59,64,.05)]";
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return <div><label className={lbl}>{label}</label>{children}{hint && <p className="text-[11px] text-muted mt-1">{hint}</p>}</div>;
 }
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
   return (
     <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center bg-deep/50 backdrop-blur-[2px] p-0 sm:p-4" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
-      <div className={`bg-white w-full ${wide ? "max-w-2xl" : "max-w-md"} rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl fade-up`} onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-5 py-4 border-b border-line sticky top-0 bg-white rounded-t-3xl z-10">
-          <h3 className="font-black text-deep text-lg">{title}</h3>
+      <div className={`bg-surface w-full ${wide ? "max-w-2xl" : "max-w-md"} rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl fade-up`} onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-line sticky top-0 bg-surface rounded-t-3xl z-10">
+          <h3 className="font-black text-heading text-lg">{title}</h3>
           <button onClick={onClose} className="p-2 rounded-full hover:bg-mint text-muted" aria-label="إغلاق"><X size={20} /></button>
         </div>
         <div className="p-5">{children}</div>
@@ -38,7 +43,7 @@ export function VerifiedBadge({ small }: { small?: boolean }) {
 export function Empty({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
   return <div className="text-center py-14 px-4">
     <div className="mx-auto w-16 h-16 rounded-2xl bg-mint flex items-center justify-center text-primary mb-4"><Inbox size={30} /></div>
-    <p className="font-black text-deep text-lg">{title}</p>{sub && <p className="text-muted text-sm mt-1 max-w-md mx-auto">{sub}</p>}
+    <p className="font-black text-heading text-lg">{title}</p>{sub && <p className="text-muted text-sm mt-1 max-w-md mx-auto">{sub}</p>}
     {action && <div className="mt-5">{action}</div>}
   </div>;
 }
