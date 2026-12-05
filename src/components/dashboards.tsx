@@ -9,7 +9,7 @@ import { trackEvent, trackListingStatusChange } from "@/lib/analytics";
 
 function SideNav({ items, tab, setTab }: any) {
   return <div className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar w-full min-w-0 max-w-full lg:w-56 lg:shrink-0">
-    {items.map((it: any) => <button key={it.id} onClick={() => setTab(it.id)} className={`flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-bold whitespace-nowrap transition ${tab === it.id ? "bg-primary text-white shadow shadow-primary/25" : "bg-white border border-line text-muted hover:text-primary hover:border-primary"}`}><it.icon size={17} />{it.label}{it.count !== undefined && it.count > 0 && <span className={`text-[10px] px-1.5 rounded-full ${tab === it.id ? "bg-white text-primary" : "bg-red-500 text-white"}`}>{it.count}</span>}</button>)}
+    {items.map((it: any) => <button key={it.id} onClick={() => setTab(it.id)} className={`flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-bold whitespace-nowrap transition ${tab === it.id ? "bg-primary text-white shadow shadow-primary/25" : "bg-surface border border-line text-muted hover:text-primary hover:border-primary"}`}><it.icon size={17} />{it.label}{it.count !== undefined && it.count > 0 && <span className={`text-[10px] px-1.5 rounded-full ${tab === it.id ? "bg-surface text-primary" : "bg-red-500 text-white"}`}>{it.count}</span>}</button>)}
   </div>;
 }
 
@@ -33,7 +33,7 @@ export function StudentDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="flex flex-wrap items-center gap-4 mb-6">
-        <div><h1 className="text-2xl font-black text-deep">أهلًا {ctx.user?.name} 👋</h1><p className="text-muted text-sm">{ctx.user?.university || "طالب"} {ctx.user?.faculty && `• كلية ${ctx.user.faculty}`}</p></div>
+        <div><h1 className="text-2xl font-black text-heading">أهلًا {ctx.user?.name} 👋</h1><p className="text-muted text-sm">{ctx.user?.university || "طالب"} {ctx.user?.faculty && `• كلية ${ctx.user.faculty}`}</p></div>
         <div className="flex gap-3 ms-auto">
           <div className={card + " px-4 py-2.5 text-center"}><p className="text-xl font-black text-primary">{upcoming.length}</p><p className="text-[11px] text-muted font-bold">حجز نشط</p></div>
           <div className={card + " px-4 py-2.5 text-center"}><p className="text-xl font-black text-primary">{favs.length}</p><p className="text-[11px] text-muted font-bold">في المفضلة</p></div>
@@ -51,7 +51,7 @@ export function StudentDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string
             <div className="space-y-4">
               {upcoming.length === 0 && past.length === 0 ? <div className={card}><Empty title="لسه معندكش حجوزات" sub="ابحث عن سكن قريب من جامعتك واحجز مكانك للترم الجاي" action={<button className={btnP} onClick={() => ctx.nav({ name: "search" })}>ابحث عن سكن</button>} /></div> : <>
                 {upcoming.map(b => <BookingCard key={b.id} ctx={ctx} b={b} reload={load} perspective="student" />)}
-                {past.length > 0 && <><h3 className="font-black text-deep pt-2">حجوزات سابقة ومنتهية</h3>{past.map(b => <BookingCard key={b.id} ctx={ctx} b={b} reload={load} perspective="student" />)}</>}
+                {past.length > 0 && <><h3 className="font-black text-heading pt-2">حجوزات سابقة ومنتهية</h3>{past.map(b => <BookingCard key={b.id} ctx={ctx} b={b} reload={load} perspective="student" />)}</>}
               </>}
             </div>
           ) : tab === "favorites" ? (
@@ -59,12 +59,12 @@ export function StudentDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string
               : <div className={card}><Empty title="المفضلة فاضية" sub="اضغط على القلب في أي سكن يعجبك وهيظهر هنا" action={<button className={btnP} onClick={() => ctx.nav({ name: "search" })}>تصفح السكن</button>} /></div>
           ) : tab === "notifications" ? (
             <div className={card + " p-4"}>
-              <div className="flex justify-between mb-3"><h3 className="font-black text-deep">إشعاراتك</h3><button className="text-xs font-bold text-primary" onClick={async () => { await post("/api/social", { action: "read_notifications" }); load(); ctx.refreshBoot(); }}>تعليم الكل كمقروء</button></div>
-              {notifs.length === 0 ? <Empty title="لا توجد إشعارات" /> : <div className="divide-y divide-line">{notifs.map(n => <div key={n.id} className={`py-3 ${n.isRead ? "opacity-70" : ""}`}><p className="font-bold text-sm text-deep flex gap-2">{!n.isRead && <span className="w-2 h-2 bg-primary rounded-full mt-1.5 shrink-0" />}{n.title}</p><p className="text-[13px] text-muted">{n.body}</p><p className="text-[11px] text-muted/70 mt-0.5">{fmtTime(n.createdAt)}</p></div>)}</div>}
+              <div className="flex justify-between mb-3"><h3 className="font-black text-heading">إشعاراتك</h3><button className="text-xs font-bold text-primary" onClick={async () => { await post("/api/social", { action: "read_notifications" }); load(); ctx.refreshBoot(); }}>تعليم الكل كمقروء</button></div>
+              {notifs.length === 0 ? <Empty title="لا توجد إشعارات" /> : <div className="divide-y divide-line">{notifs.map(n => <div key={n.id} className={`py-3 ${n.isRead ? "opacity-70" : ""}`}><p className="font-bold text-sm text-heading flex gap-2">{!n.isRead && <span className="w-2 h-2 bg-primary rounded-full mt-1.5 shrink-0" />}{n.title}</p><p className="text-[13px] text-muted">{n.body}</p><p className="text-[11px] text-muted/70 mt-0.5">{fmtTime(n.createdAt)}</p></div>)}</div>}
             </div>
           ) : (
             <form className={card + " p-5 space-y-4"} onSubmit={async e => { e.preventDefault(); try { const r = await patch("/api/auth", profile); ctx.setUser(r.user); ctx.toast("تم حفظ بياناتك ✅"); setProfile(p => ({ ...p, currentPassword: "", newPassword: "" })); } catch (err: any) { ctx.toast(err.message, "err"); } }}>
-              <h3 className="font-black text-deep text-lg">البيانات الشخصية</h3>
+              <h3 className="font-black text-heading text-lg">البيانات الشخصية</h3>
               <div className="grid sm:grid-cols-2 gap-4">
                 <Field label="الاسم"><input className={inp} value={profile.name} onChange={e => setProfile({ ...profile, name: e.target.value })} required /></Field>
                 <Field label="رقم الموبايل"><input className={inp} dir="ltr" style={{ textAlign: "right" }} value={profile.phone} onChange={e => setProfile({ ...profile, phone: e.target.value })} /></Field>
@@ -73,7 +73,7 @@ export function StudentDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string
                 <Field label="المدينة"><select className={inp} value={profile.city} onChange={e => setProfile({ ...profile, city: e.target.value })}>{(ctx.settings?.cities || []).map((c: string) => <option key={c}>{c}</option>)}</select></Field>
                 <Field label="البريد الإلكتروني"><input className={inp} value={ctx.user?.email} disabled dir="ltr" style={{ textAlign: "right" }} /></Field>
               </div>
-              <h3 className="font-black text-deep text-lg pt-2">تغيير كلمة المرور</h3>
+              <h3 className="font-black text-heading text-lg pt-2">تغيير كلمة المرور</h3>
               <div className="grid sm:grid-cols-2 gap-4">
                 <Field label="الحالية"><input type="password" className={inp} value={profile.currentPassword} onChange={e => setProfile({ ...profile, currentPassword: e.target.value })} /></Field>
                 <Field label="الجديدة (٨+ أحرف)"><input type="password" className={inp} value={profile.newPassword} onChange={e => setProfile({ ...profile, newPassword: e.target.value })} /></Field>
@@ -111,7 +111,7 @@ export function OwnerDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="flex flex-wrap items-center gap-3 mb-6">
-        <div><h1 className="text-2xl font-black text-deep">لوحة المالك — {ctx.user?.name}</h1><p className="text-muted text-sm flex items-center gap-2">{ctx.user?.isVerified ? <VerifiedBadge small /> : <span className="text-amber-700 font-bold">حسابك غير موثّق بعد — قدّم مستنداتك من تبويب التوثيق</span>}</p></div>
+        <div><h1 className="text-2xl font-black text-heading">لوحة المالك — {ctx.user?.name}</h1><p className="text-muted text-sm flex items-center gap-2">{ctx.user?.isVerified ? <VerifiedBadge small /> : <span className="text-amber-700 font-bold">حسابك غير موثّق بعد — قدّم مستنداتك من تبويب التوثيق</span>}</p></div>
         <button className={btnP + " ms-auto"} onClick={() => setTab("new")}><PlusCircle size={17} /> أضف سكن جديد</button>
       </div>
       <div className="flex flex-col lg:flex-row gap-5 items-start">
@@ -129,11 +129,11 @@ export function OwnerDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
             <div className="space-y-4">
               <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
                 {[{ l: "إعلانات منشورة", v: props.filter(p => p.status === "published").length, i: Building2 }, { l: "طلبات بانتظارك", v: pendingReqs.length, i: CalendarCheck }, { l: "حجوزات نشطة", v: active.length, i: TrendingUp }, { l: "مشاهدات إعلاناتك", v: views, i: Star }].map(s => (
-                  <div key={s.l} className={card + " p-4"}><s.i className="text-primary mb-2" size={22} /><p className="text-2xl font-black text-deep">{s.v}</p><p className="text-xs text-muted font-bold">{s.l}</p></div>
+                  <div key={s.l} className={card + " p-4"}><s.i className="text-primary mb-2" size={22} /><p className="text-2xl font-black text-heading">{s.v}</p><p className="text-xs text-muted font-bold">{s.l}</p></div>
                 ))}
               </div>
-              <div className={card + " p-5"}><h3 className="font-black text-deep mb-2">قيمة الحجوزات المؤكدة (تقديرية)</h3><p className="text-3xl font-black text-primary">{egp(revenue)}</p><p className="text-xs text-muted mt-1">الدفع الإلكتروني غير مفعّل؛ لا تُسجّل المنصة مبالغ محصّلة أو تحويلات.</p></div>
-              {pendingReqs.length > 0 && <div className="space-y-3"><h3 className="font-black text-deep">طلبات تحتاج ردك</h3>{pendingReqs.map(b => <BookingCard key={b.id} ctx={ctx} b={b} reload={load} perspective="owner" />)}</div>}
+              <div className={card + " p-5"}><h3 className="font-black text-heading mb-2">قيمة الحجوزات المؤكدة (تقديرية)</h3><p className="text-3xl font-black text-primary">{egp(revenue)}</p><p className="text-xs text-muted mt-1">الدفع الإلكتروني غير مفعّل؛ لا تُسجّل المنصة مبالغ محصّلة أو تحويلات.</p></div>
+              {pendingReqs.length > 0 && <div className="space-y-3"><h3 className="font-black text-heading">طلبات تحتاج ردك</h3>{pendingReqs.map(b => <BookingCard key={b.id} ctx={ctx} b={b} reload={load} perspective="owner" />)}</div>}
             </div>
           ) : tab === "listings" ? (
             <div className="space-y-4">
@@ -147,7 +147,7 @@ export function OwnerDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
             ) : tab === "verification" ? (
               <div className="space-y-4">
                 <form className={card + " p-5 space-y-4"} onSubmit={async e => { e.preventDefault(); try { await post("/api/social", { action: "verification_submit", ...verForm, propertyId: verForm.propertyId || undefined }); ctx.toast("تم إرسال طلب التوثيق للإدارة ✅"); setVerForm({ type: "ملكية العقار", evidenceNote: "", documentName: "", propertyId: "" }); load(); } catch (err: any) { ctx.toast(err.message, "err"); } }}>
-                  <h3 className="font-black text-deep flex items-center gap-2"><FileCheck2 className="text-primary" /> تقديم مستندات توثيق</h3>
+                  <h3 className="font-black text-heading flex items-center gap-2"><FileCheck2 className="text-primary" /> تقديم مستندات توثيق</h3>
                   <p className="text-[13px] text-muted">التوثيق بيتم بمراجعة بشرية من فريق سكني — الشارة لا تظهر إلا بعد اعتماد حقيقي مسجل. المستندات تُحفظ بشكل خاص ولا تظهر للطلاب.</p>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <Field label="نوع التوثيق"><select className={inp} value={verForm.type} onChange={e => setVerForm({ ...verForm, type: e.target.value })}><option>ملكية العقار</option><option>هوية المالك</option><option>حق التأجير من الباطن</option><option>معاينة ميدانية</option></select></Field>
@@ -158,16 +158,16 @@ export function OwnerDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
                   <Field label="اشرح المستندات المرفقة"><textarea className={inp} rows={3} value={verForm.evidenceNote} onChange={e => setVerForm({ ...verForm, evidenceNote: e.target.value })} placeholder="عقد ملكية مسجل + بطاقة رقم قومي سارية…" required /></Field>
                   <button className={btnP}><Send size={16} /> إرسال للمراجعة</button>
                 </form>
-                <div className={card + " p-5"}><h3 className="font-black text-deep mb-3">طلباتي السابقة</h3>
-                  {vers.length === 0 ? <p className="text-muted text-sm">لا توجد طلبات بعد</p> : <div className="divide-y divide-line">{vers.map((v: any) => <div key={v.id} className="py-3 flex flex-wrap gap-2 items-center"><span className="font-bold text-sm text-deep">{v.type}</span>{v.property && <span className="text-xs text-muted">{v.property.title}</span>}<span className={`ms-auto text-[11px] font-bold px-2.5 py-1 rounded-full ${v.status === "approved" ? "bg-emerald-100 text-emerald-800" : v.status === "rejected" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}`}>{v.status === "approved" ? "معتمد ✅" : v.status === "rejected" ? "مرفوض" : "قيد المراجعة ⏳"}</span>{v.reason && <p className="w-full text-xs text-red-600">سبب الرفض: {v.reason} — عدّل وقدّم تاني</p>}<p className="w-full text-[11px] text-muted">{v.documentName} • قُدّم {fmtDate(v.createdAt)}{v.reviewedAt && ` • رُوجع ${fmtDate(v.reviewedAt)}`}</p></div>)}</div>}
+                <div className={card + " p-5"}><h3 className="font-black text-heading mb-3">طلباتي السابقة</h3>
+                  {vers.length === 0 ? <p className="text-muted text-sm">لا توجد طلبات بعد</p> : <div className="divide-y divide-line">{vers.map((v: any) => <div key={v.id} className="py-3 flex flex-wrap gap-2 items-center"><span className="font-bold text-sm text-heading">{v.type}</span>{v.property && <span className="text-xs text-muted">{v.property.title}</span>}<span className={`ms-auto text-[11px] font-bold px-2.5 py-1 rounded-full ${v.status === "approved" ? "bg-emerald-100 text-emerald-800" : v.status === "rejected" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}`}>{v.status === "approved" ? "معتمد ✅" : v.status === "rejected" ? "مرفوض" : "قيد المراجعة ⏳"}</span>{v.reason && <p className="w-full text-xs text-red-600">سبب الرفض: {v.reason} — عدّل وقدّم تاني</p>}<p className="w-full text-[11px] text-muted">{v.documentName} • قُدّم {fmtDate(v.createdAt)}{v.reviewedAt && ` • رُوجع ${fmtDate(v.reviewedAt)}`}</p></div>)}</div>}
                 </div>
               </div>
             ) : tab === "reviews" ? <OwnerReviews ctx={ctx} props={props} />
               : (
                 <div className={card + " p-5"}>
-                  <h3 className="font-black text-deep mb-4">الأرباح لكل سكن (حجوزات مؤكدة ومكتملة)</h3>
+                  <h3 className="font-black text-heading mb-4">الأرباح لكل سكن (حجوزات مؤكدة ومكتملة)</h3>
                   {props.map(p => { const bs = bookings.filter(b => b.propertyId === p.id && ["confirmed", "completed"].includes(b.status)); const gross = bs.reduce((a, b) => a + b.rentSubtotal - b.discount, 0); const fee = bs.reduce((a, b) => a + b.platformFee, 0); return (
-                    <div key={p.id} className="flex flex-wrap gap-x-6 gap-y-1 py-3 border-b border-line last:border-0"><span className="font-bold text-deep flex-1 min-w-[180px]">{p.title}</span><span className="text-sm">حجوزات: <b>{bs.length}</b></span><span className="text-sm">إجمالي: <b>{egp(gross)}</b></span><span className="text-sm text-muted">عمولة: −{egp(fee)}</span><span className="text-sm text-primary font-black">صافي: {egp(gross - fee)}</span></div>); })}
+                    <div key={p.id} className="flex flex-wrap gap-x-6 gap-y-1 py-3 border-b border-line last:border-0"><span className="font-bold text-heading flex-1 min-w-[180px]">{p.title}</span><span className="text-sm">حجوزات: <b>{bs.length}</b></span><span className="text-sm">إجمالي: <b>{egp(gross)}</b></span><span className="text-sm text-muted">عمولة: −{egp(fee)}</span><span className="text-sm text-primary font-black">صافي: {egp(gross - fee)}</span></div>); })}
                   <p className="text-2xl font-black text-primary mt-4">الصافي الكلي: {egp(revenue)}</p>
                 </div>
               )}
@@ -185,9 +185,9 @@ function OwnerListingRow({ ctx, p, load, transition }: any) {
     <div className={card + " p-4"}>
       <div className="flex flex-wrap gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {p.images?.[0] ? <img src={p.images[0]} alt="" className="w-full sm:w-40 h-32 object-cover rounded-xl cursor-pointer" onClick={() => p.status === "published" && ctx.nav({ name: "property", id: p.id })} /> : <div className="w-full sm:w-40 h-32 rounded-xl bg-slate-100 text-muted text-xs flex items-center justify-center">لم تُضف صورة بعد</div>}
+        {p.images?.[0] ? <img src={p.images[0]} alt="" className="w-full sm:w-40 h-32 object-cover rounded-xl cursor-pointer" onClick={() => p.status === "published" && ctx.nav({ name: "property", id: p.id })} /> : <div className="w-full sm:w-40 h-32 rounded-xl bg-soft text-muted text-xs flex items-center justify-center">لم تُضف صورة بعد</div>}
         <div className="flex-1 min-w-[220px]">
-          <p className="font-black text-deep flex flex-wrap items-center gap-2">{p.title} <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${st.cls}`}>{st.ar}</span>{p.isVerified && <VerifiedBadge small />}</p>
+          <p className="font-black text-heading flex flex-wrap items-center gap-2">{p.title} <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${st.cls}`}>{st.ar}</span>{p.isVerified && <VerifiedBadge small />}</p>
           <p className="text-[13px] text-muted">{p.neighborhood}، {p.city} • {p.type} • 👁 {p.views} مشاهدة • {(p.units || []).length} وحدة • يبدأ من {egp(p.minPrice)}/شهر</p>
           {p.rejectReason && p.status === "rejected" && <p className="text-xs text-red-600 mt-1">سبب الرفض: {p.rejectReason}</p>}
           <div className="flex flex-wrap gap-2 mt-3">
@@ -203,7 +203,7 @@ function OwnerListingRow({ ctx, p, load, transition }: any) {
       </div>
       {open && <div className="mt-4 pt-4 border-t border-line space-y-3">
         <div>
-          <p className="font-bold text-sm text-deep mb-2">صور السكن</p>
+          <p className="font-bold text-sm text-heading mb-2">صور السكن</p>
           <PhotoManager ctx={ctx} images={p.images || []} onChange={async (next) => {
             try { await patch("/api/properties", { propertyId: p.id, images: next }); ctx.toast("اتحفظت صور السكن ✅"); load(); }
             catch (e: any) { ctx.toast(e.message, "err"); }
@@ -226,7 +226,7 @@ function OwnerListingRow({ ctx, p, load, transition }: any) {
 function UnitEditor({ ctx, u, load }: any) {
   const [f, setF] = useState({ name: u.name, totalBeds: u.totalBeds, capacity: u.capacity, monthlyPrice: u.monthlyPrice, deposit: u.deposit, cleaningFee: u.cleaningFee, availableFrom: u.availableFrom });
   return (
-    <div className="bg-slate-50 rounded-xl p-3 grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
+    <div className="bg-soft rounded-xl p-3 grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
       <Field label="الوحدة"><input className={inp} value={f.name} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
       <Field label="أسرّة / وحدات متاحة"><input type="number" min={1} className={inp} value={f.totalBeds} onChange={e => setF({ ...f, totalBeds: Number(e.target.value) })} /></Field>
       <Field label="شهري (ج.م)"><input type="number" min={100} className={inp} value={f.monthlyPrice} onChange={e => setF({ ...f, monthlyPrice: Number(e.target.value) })} /></Field>
@@ -253,7 +253,7 @@ function OwnerReviews({ ctx, props }: any) {
     {data.length === 0 ? <div className={card}><Empty title="لا تقييمات بعد" sub="التقييمات بتظهر بعد إقامات مكتملة عندك" /></div> : data.map(r => (
       <div key={r.id} className={card + " p-4"}>
         <p className="text-xs text-muted">{r.propTitle}</p>
-        <p className="font-bold text-deep text-sm">{r.student?.name} {"⭐".repeat(r.rating)}</p>
+        <p className="font-bold text-heading text-sm">{r.student?.name} {"⭐".repeat(r.rating)}</p>
         <p className="text-sm text-muted mt-1">{r.text}</p>
         {r.ownerResponse ? <p className="text-[13px] bg-mint/60 rounded-lg p-2.5 mt-2"><b>ردك:</b> {r.ownerResponse}</p> : (
           <div className="flex gap-2 mt-2"><input className={inp} placeholder="اكتب ردك على التقييم…" value={resp[r.id] || ""} onChange={e => setResp({ ...resp, [r.id]: e.target.value })} />
@@ -271,6 +271,28 @@ const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 function PhotoManager({ ctx, images, onChange, max = PHOTO_MAX }: { ctx: Ctx; images: string[]; onChange: (next: string[]) => void; max?: number }) {
   const [busy, setBusy] = useState(false);
   const enabled = Boolean(ctx.settings?.uploadsEnabled);
+  const uploadOne = async (file: File): Promise<string[]> => {
+    const fd = new FormData();
+    fd.append("file", file);
+    let lastError: any = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const r = await fetch("/api/uploads", { method: "POST", body: fd });
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          const err: any = new Error(data.error || "فشل رفع الصورة، حاول تاني");
+          err.permanent = true;
+          throw err;
+        }
+        return (data.images as string[]) || [];
+      } catch (e: any) {
+        lastError = e;
+        if (e?.permanent) break;
+        await new Promise(res => setTimeout(res, 900));
+      }
+    }
+    throw lastError;
+  };
   const pick = async (files: FileList | null) => {
     if (!files || !files.length) return;
     const room = Math.max(0, max - images.length);
@@ -279,15 +301,22 @@ function PhotoManager({ ctx, images, onChange, max = PHOTO_MAX }: { ctx: Ctx; im
     const bad = list.find(f => !PHOTO_TYPES.includes(f.type) || f.size > PHOTO_MAX_BYTES);
     if (bad) return ctx.toast(`«${bad.name}» لازم تكون JPG أو PNG أو WebP وأقل من ٥ ميجا`, "err");
     setBusy(true);
-    try {
-      const fd = new FormData();
-      list.forEach(f => fd.append("file", f));
-      const r = await fetch("/api/uploads", { method: "POST", body: fd });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(data.error || "فشل رفع الصورة، حاول تاني");
-      onChange([...images, ...((data.images as string[]) || [])].slice(0, max));
-      ctx.toast("اترفعت الصور ✅");
-    } catch (e: any) { ctx.toast(e.message, "err"); } finally { setBusy(false); }
+    const added: string[] = [];
+    const failed: string[] = [];
+    for (const file of list) {
+      try { added.push(...(await uploadOne(file))); }
+      catch (e: any) {
+        failed.push(file.name);
+        if (e?.permanent && e?.message) ctx.toast(String(e.message), "err");
+        else ctx.toast("الاتصال اتقطع في النص — جرّب ترفع الصورة تاني", "err");
+      }
+    }
+    if (added.length) {
+      onChange([...images, ...added].slice(0, max));
+      ctx.toast(added.length === 1 ? "اترفعت الصورة ✅" : `اترفعت ${added.length} صور ✅`);
+    }
+    if (failed.length && added.length) ctx.toast(`الصور دي معرفتش تترفع: ${failed.join("، ")}`, "err");
+    setBusy(false);
   };
   return (
     <div>
@@ -295,7 +324,7 @@ function PhotoManager({ ctx, images, onChange, max = PHOTO_MAX }: { ctx: Ctx; im
         <div key={s} className="relative">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={s} alt="صورة السكن" className="w-24 h-16 object-cover rounded-lg border border-line" />
-          <button type="button" title="حذف الصورة" onClick={() => onChange(images.filter(x => x !== s))} className="absolute -top-1.5 -right-1.5 bg-white border border-line rounded-full w-5 h-5 flex items-center justify-center text-red-600 shadow"><X size={12} /></button>
+          <button type="button" title="حذف الصورة" onClick={() => onChange(images.filter(x => x !== s))} className="absolute -top-1.5 -right-1.5 bg-surface border border-line rounded-full w-5 h-5 flex items-center justify-center text-red-600 shadow"><X size={12} /></button>
         </div>))}
       </div>
       {!images.length && <p className="text-xs text-muted">لم تُضف صورًا بعد.</p>}
@@ -333,7 +362,7 @@ export function ListingForm({ ctx, onDone }: { ctx: Ctx; onDone: () => void }) {
   };
   return (
     <div className={card + " p-5 space-y-5"}>
-      <h3 className="font-black text-deep text-lg">إضافة سكن جديد</h3>
+      <h3 className="font-black text-heading text-lg">إضافة سكن جديد</h3>
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="sm:col-span-2"><Field label="عنوان الإعلان"><input className={inp} value={f.title} onChange={e => setF({ ...f, title: e.target.value })} placeholder="مثال: غرف مفروشة للطلاب بجوار جامعة دمياط" /></Field></div>
         <Field label="المدينة"><select className={inp} value={f.city} onChange={e => setF({ ...f, city: e.target.value })}><option value="">اختر المدينة</option>{(ctx.settings?.cities || []).map((c: string) => <option key={c}>{c}</option>)}</select></Field>
@@ -345,17 +374,17 @@ export function ListingForm({ ctx, onDone }: { ctx: Ctx; onDone: () => void }) {
         <div className="sm:col-span-2"><Field label="وصف السكن"><textarea className={inp} rows={4} value={f.description} onChange={e => setF({ ...f, description: e.target.value })} placeholder="اوصف الغرف والموقع والمميزات بصدق…" /></Field></div>
         <div className="sm:col-span-2"><Field label="قوانين السكن"><input className={inp} value={f.rules} onChange={e => setF({ ...f, rules: e.target.value })} placeholder="ممنوع التدخين • الهدوء بعد ١١ مساءً…" /></Field></div>
       </div>
-      <div><p className="font-bold text-sm text-deep mb-2">المرافق المتوفرة</p>
-        <div className="flex flex-wrap gap-2">{(ctx.settings?.amenities || []).map((a: string) => <button type="button" key={a} onClick={() => setF({ ...f, amenities: f.amenities.includes(a) ? f.amenities.filter(x => x !== a) : [...f.amenities, a] })} className={`px-3 py-1.5 rounded-full text-xs font-bold border transition ${f.amenities.includes(a) ? "bg-primary text-white border-primary" : "bg-white border-line text-muted"}`}>{a}</button>)}</div>
+      <div><p className="font-bold text-sm text-heading mb-2">المرافق المتوفرة</p>
+        <div className="flex flex-wrap gap-2">{(ctx.settings?.amenities || []).map((a: string) => <button type="button" key={a} onClick={() => setF({ ...f, amenities: f.amenities.includes(a) ? f.amenities.filter(x => x !== a) : [...f.amenities, a] })} className={`px-3 py-1.5 rounded-full text-xs font-bold border transition ${f.amenities.includes(a) ? "bg-primary text-white border-primary" : "bg-surface border-line text-muted"}`}>{a}</button>)}</div>
       </div>
-      <div><p className="font-bold text-sm text-deep mb-2">صور السكن</p>
+      <div><p className="font-bold text-sm text-heading mb-2">صور السكن</p>
         <PhotoManager ctx={ctx} images={f.images} onChange={next => setF({ ...f, images: next })} />
         <input className={inp + " mt-2"} placeholder="أو الصق رابط صورة حقيقية من السكن https://…" dir="ltr" style={{ textAlign: "right" }} value={f.customImage} onChange={e => setF({ ...f, customImage: e.target.value })} />
         <p className="text-[11px] text-muted mt-1">أضف صورًا حقيقية للسكن فقط. لا تُستخدم صور افتراضية.</p>
       </div>
-      <div className="space-y-3"><p className="font-bold text-sm text-deep">الغرف والأسعار</p>
+      <div className="space-y-3"><p className="font-bold text-sm text-heading">الغرف والأسعار</p>
         {units.map((u, i) => (
-          <div key={i} className="bg-slate-50 rounded-xl p-3 grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div key={i} className="bg-soft rounded-xl p-3 grid grid-cols-2 md:grid-cols-4 gap-3">
             <Field label="اسم الوحدة"><input className={inp} value={u.name} onChange={e => setUnits(units.map((x, j) => j === i ? { ...x, name: e.target.value } : x))} /></Field>
             <Field label="النوع"><select className={inp} value={u.unitType} onChange={e => setUnits(units.map((x, j) => j === i ? { ...x, unitType: e.target.value } : x))}>{UNIT_TYPES.map(t => <option key={t}>{t}</option>)}</select></Field>
             <Field label="عدد الأسِرّة/الوحدات"><input type="number" min={1} className={inp} value={u.totalBeds} onChange={e => setUnits(units.map((x, j) => j === i ? { ...x, totalBeds: Number(e.target.value) } : x))} /></Field>
