@@ -38,7 +38,7 @@ export function MessagesView({ ctx, initialConv }: { ctx: Ctx; initialConv?: num
           </div>
           <div className={card + " flex-1 flex flex-col min-h-[480px]"}>
             {cur && <div className="p-4 border-b border-line flex items-center gap-3"><Avatar name={cur.other?.name || ""} /><div><p className="font-black text-heading">{cur.other?.name}</p><p className="text-xs text-muted">{cur.property?.title}</p></div></div>}
-            <div className="flex-1 p-4 space-y-2.5 overflow-y-auto bg-[#fafcfc]">
+            <div className="flex-1 p-4 space-y-2.5 overflow-y-auto bg-bg">
               {msgs.length === 0 && <p className="text-center text-muted text-sm py-8">لا رسائل بعد — قول مرحبًا 👋 واستفسر عن السكن وموعد الاستلام</p>}
               {msgs.map(m => (
                 <div key={m.id} className={`flex ${m.senderId === ctx.user?.id ? "justify-start flex-row-reverse" : "justify-start"}`}>
