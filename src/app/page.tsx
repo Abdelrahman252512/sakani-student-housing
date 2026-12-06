@@ -24,9 +24,8 @@ export default function App() {
   const [toasts, setToasts] = useState<{ id: number; msg: string; type: string }[]>([]);
   const [authMode, setAuthMode] = useState<null | "login" | "register">(null);
   const [authRole, setAuthRole] = useState<"student" | "owner">("student");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [userMenu, setUserMenu] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
+  const [panel, setPanel] = useState<null | "menu" | "theme" | "notif" | "user">(null);
+  const headerRef = useRef<HTMLElement | null>(null);
   const [notifs, setNotifs] = useState<any>({ notifications: [], unread: 0 });
 
   const toast = useCallback((msg: string, type: "ok" | "err" = "ok") => {
@@ -53,7 +52,19 @@ export default function App() {
     window.addEventListener("popstate", syncViewFromLocation);
     return () => window.removeEventListener("popstate", syncViewFromLocation);
   }, []);
-  useEffect(() => { window.scrollTo({ top: 0 }); setMenuOpen(false); setUserMenu(false); setNotifOpen(false); }, [view]);
+  useEffect(() => { window.scrollTo({ top: 0 }); setPanel(null); }, [view]);
+  useEffect(() => {
+    if (!panel) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const h = headerRef.current;
+      if (h && e.target instanceof Node && h.contains(e.target)) return;
+      setPanel(null);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPanel(null); };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onPointerDown); document.removeEventListener("keydown", onKey); };
+  }, [panel]);
   const loadNotifs = useCallback(async () => { if (!user) return; try { setNotifs(await api("/api/social?kind=notifications")); } catch {} }, [user]);
   useEffect(() => { loadNotifs(); const t = setInterval(loadNotifs, 30000); return () => clearInterval(t); }, [loadNotifs]);
 
@@ -90,11 +101,11 @@ export default function App() {
       {/* announcement */}
       {settings?.announcement?.trim() && <div className="bg-deep text-white text-center text-[12.5px] font-bold py-2 px-4">{settings.announcement}</div>}
       {/* header */}
-      <header className="sticky top-0 z-[60] bg-surface/95 backdrop-blur border-b border-line">
+      <header ref={headerRef} className="sticky top-0 z-[60] bg-surface/95 backdrop-blur border-b border-line">
         <div className="max-w-7xl mx-auto px-4 h-[68px] flex items-center gap-2">
           <button className="flex items-center gap-2.5 shrink-0" onClick={() => nav({ name: "home" })} aria-label="سكني - الرئيسية">
             <img src="/icon-192.png" alt="" className="w-10 h-10 rounded-2xl object-cover shadow shadow-primary/20" />
-            <span className="leading-none text-start"><span className="block font-black text-heading text-xl">سكني</span><span className="block text-[10px] text-muted font-bold -mt-0.5">سكن طلابي موثّق</span></span>
+            <span className="leading-none text-start hidden sm:block"><span className="block font-black text-heading text-xl">سكني</span><span className="block text-[10px] text-muted font-bold -mt-0.5">سكن طلابي موثّق</span></span>
           </button>
           <nav className="hidden lg:flex items-center gap-1 mx-4" aria-label="التنقل الرئيسي">
             {navLink({ name: "search" }, "ابحث عن سكن")}
@@ -103,25 +114,25 @@ export default function App() {
             {navLink({ name: "owners" }, "للملّاك")}
           </nav>
           <div className="ms-auto flex items-center gap-1.5">
-            <ThemeToggle />
-            <PwaInstallButton />
+            <ThemeToggle open={panel === "theme"} onToggle={() => setPanel(p => p === "theme" ? null : "theme")} />
+            <span className="hidden sm:inline-flex"><PwaInstallButton /></span>
             {user ? <>
-              <button className="p-2.5 rounded-xl hover:bg-mint text-heading relative" onClick={() => guarded({ name: "favorites" })} aria-label="المفضلة"><Heart size={20} /></button>
-              <button className="p-2.5 rounded-xl hover:bg-mint text-heading relative" onClick={() => guarded({ name: "messages" })} aria-label="الرسائل"><MessageCircle size={20} /></button>
+              <button className="hidden sm:inline-flex p-2.5 rounded-xl hover:bg-mint text-heading relative" onClick={() => guarded({ name: "favorites" })} aria-label="المفضلة"><Heart size={20} /></button>
+              <button className="hidden sm:inline-flex p-2.5 rounded-xl hover:bg-mint text-heading relative" onClick={() => guarded({ name: "messages" })} aria-label="الرسائل"><MessageCircle size={20} /></button>
               <div className="relative">
-                <button className="p-2.5 rounded-xl hover:bg-mint text-heading relative" onClick={() => { setNotifOpen(!notifOpen); setUserMenu(false); loadNotifs(); }} aria-label="الإشعارات">
+                <button className="p-2.5 rounded-xl hover:bg-mint text-heading relative" onClick={() => { setPanel(p => p === "notif" ? null : "notif"); loadNotifs(); }} aria-label="الإشعارات">
                   <Bell size={20} />{notifs.unread > 0 && <span className="absolute top-1.5 start-1.5 bg-red-500 text-white text-[10px] font-black rounded-full px-1 leading-4">{notifs.unread}</span>}
                 </button>
-                {notifOpen && <div className="absolute end-0 top-full mt-2 w-80 max-h-96 overflow-y-auto bg-surface border border-line rounded-2xl shadow-xl p-2 z-[70]">
+                {panel === "notif" && <div className="absolute start-0 top-full mt-2 w-80 max-w-[calc(100vw-1rem)] max-h-96 overflow-y-auto bg-surface border border-line rounded-2xl shadow-xl p-2 z-[70]">
                   <div className="flex justify-between px-2 py-1.5"><b className="text-heading text-sm">الإشعارات</b><button className="text-xs text-primary font-bold" onClick={async () => { await post("/api/social", { action: "read_notifications" }); loadNotifs(); }}>تعليم الكل كمقروء</button></div>
                   {notifs.notifications.length === 0 ? <p className="text-sm text-muted p-3">لا إشعارات بعد</p> : notifs.notifications.slice(0, 12).map((n: any) => <div key={n.id} className="px-2 py-2 rounded-lg hover:bg-soft"><p className="text-[13px] font-bold text-heading flex gap-1.5">{!n.isRead && <span className="w-2 h-2 bg-primary rounded-full mt-1.5 shrink-0" />}{n.title}</p><p className="text-xs text-muted">{n.body}</p></div>)}
                 </div>}
               </div>
               <div className="relative">
-                <button className="flex items-center gap-2 rounded-full border border-line hover:border-primary ps-1 pe-3 py-1 transition" onClick={() => { setUserMenu(!userMenu); setNotifOpen(false); }}>
+                <button className="flex items-center gap-2 rounded-full border border-line hover:border-primary ps-1 pe-3 py-1 transition" onClick={() => setPanel(p => p === "user" ? null : "user")}>
                   <Avatar name={user.name} size={32} /><span className="text-sm font-black text-heading hidden sm:block max-w-[110px] truncate">{user.name}</span><ChevronDown size={15} className="text-muted" />
                 </button>
-                {userMenu && <div className="absolute end-0 top-full mt-2 w-60 bg-surface border border-line rounded-2xl shadow-xl p-2 z-[70]">
+                {panel === "user" && <div className="absolute start-0 top-full mt-2 w-60 max-w-[calc(100vw-1rem)] bg-surface border border-line rounded-2xl shadow-xl p-2 z-[70]">
                   <div className="px-3 py-2 border-b border-line mb-1"><p className="font-black text-heading text-sm">{user.name}</p><p className="text-xs text-muted" dir="ltr" style={{ textAlign: "right" }}>{user.email}</p><span className="text-[10px] bg-mint text-primary-dark font-black px-2 py-0.5 rounded-full">{user.role === "admin" ? "مشرف" : user.role === "owner" ? "مالك سكن" : "طالب"}{user.isVerified ? " • موثّق ✅" : ""}</span></div>
                   {[{ v: dashFor(), l: user.role === "admin" ? "وحدة تحكم الإدارة" : user.role === "owner" ? "لوحة المالك" : "لوحتي وحجوزاتي", i: LayoutDashboard }, { v: { name: "messages" }, l: "رسائلي", i: MessageCircle }, { v: { name: "roommates" }, l: "شريك السكن", i: HeartHandshake }, { v: { name: "support" }, l: "الدعم الفني", i: LifeBuoy }].map(x => (
                     <button key={x.l} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-ink hover:bg-mint hover:text-primary" onClick={() => nav(x.v as View)}><x.i size={16} />{x.l}</button>))}
@@ -133,11 +144,17 @@ export default function App() {
               <button className={btnS + " !py-2 hidden sm:inline-flex"} onClick={() => setAuthMode("login")}>دخول</button>
               <button className={btnP + " !py-2"} onClick={() => setAuthMode("register")}>حساب جديد</button>
             </>}
-            <button className="lg:hidden p-2.5 rounded-xl hover:bg-mint" onClick={() => setMenuOpen(!menuOpen)} aria-label="القائمة">{menuOpen ? <X size={22} /> : <Menu size={22} />}</button>
+            <button className="lg:hidden p-2.5 rounded-xl hover:bg-mint" onClick={() => setPanel(p => p === "menu" ? null : "menu")} aria-label="القائمة" aria-expanded={panel === "menu"}>{panel === "menu" ? <X size={22} /> : <Menu size={22} />}</button>
           </div>
         </div>
-        {menuOpen && <nav className="lg:hidden border-t border-line px-4 py-3 flex flex-col gap-1 bg-surface">
+        {panel === "menu" && <nav className="lg:hidden border-t border-line px-4 py-3 flex flex-col gap-1 bg-surface" aria-label="قائمة الجوال">
           {navLink({ name: "search" }, "ابحث عن سكن")}{navLink({ name: "roommates" }, "شريك سكن", true)}{navLink({ name: "how" }, "كيف يعمل؟")}{navLink({ name: "owners" }, "للملّاك")}
+          {user && <>
+            <button onClick={() => guarded({ name: "favorites" })} className="px-3 py-2 rounded-lg text-sm font-bold text-ink hover:text-primary text-start">المفضلة</button>
+            <button onClick={() => guarded({ name: "messages" })} className="px-3 py-2 rounded-lg text-sm font-bold text-ink hover:text-primary text-start">رسائلي</button>
+            <button onClick={() => guarded(dashFor() as View)} className="px-3 py-2 rounded-lg text-sm font-bold text-ink hover:text-primary text-start">لوحتي وحجوزاتي</button>
+          </>}
+          <div className="pt-2 [&>button]:w-full [&>button]:justify-center"><PwaInstallButton /></div>
           {!user && <button className={btnP + " mt-2"} onClick={() => setAuthMode("login")}>تسجيل الدخول</button>}
         </nav>}
       </header>
@@ -200,8 +217,7 @@ function applyTheme(v: string) {
   try { localStorage.setItem(THEME_KEY, v); } catch {}
   document.documentElement.setAttribute("data-theme", v);
 }
-function ThemeToggle() {
-  const [open, setOpen] = useState(false);
+function ThemeToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const [theme, setTheme] = useState("system");
   useEffect(() => { try { setTheme(localStorage.getItem(THEME_KEY) || "system"); } catch {} }, []);
   const opts = [
@@ -211,13 +227,13 @@ function ThemeToggle() {
   ];
   return (
     <div className="relative">
-      <button className="p-2.5 rounded-xl hover:bg-mint text-heading" onClick={() => setOpen(!open)} aria-label="نهاري أو ليلي" aria-expanded={open}>
+      <button className="p-2.5 rounded-xl hover:bg-mint text-heading" onClick={onToggle} aria-label="نهاري أو ليلي" aria-expanded={open}>
         {theme === "dark" ? <Moon size={20} /> : theme === "light" ? <Sun size={20} /> : <Smartphone size={20} />}
       </button>
-      {open && <div className="absolute end-0 top-full mt-2 w-56 bg-surface border border-line rounded-2xl shadow-xl p-2 z-[70]">
+      {open && <div className="absolute start-0 top-full mt-2 w-56 max-w-[calc(100vw-1rem)] bg-surface border border-line rounded-2xl shadow-xl p-2 z-[70]">
         <p className="px-3 py-1.5 text-[11px] font-bold text-muted">شكل الموقع</p>
         {opts.map(o => (
-          <button key={o.v} onClick={() => { setTheme(o.v); applyTheme(o.v); setOpen(false); }} className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold ${theme === o.v ? "bg-mint text-primary" : "text-ink hover:bg-mint"}`}>
+          <button key={o.v} onClick={() => { setTheme(o.v); applyTheme(o.v); onToggle(); }} className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold ${theme === o.v ? "bg-mint text-primary" : "text-ink hover:bg-mint"}`}>
             <o.icon size={16} />{o.l}{theme === o.v && <CheckCircle2 size={14} className="ms-auto" />}
           </button>))}
       </div>}
