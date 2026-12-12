@@ -49,7 +49,7 @@ export function AccountView({ ctx }: { ctx: Ctx }) {
           <Field label="الاسم"><div className={inp + " bg-soft text-muted"}>{user.name}</div></Field>
           <Field label="البريد الإلكتروني"><div className={inp + " bg-soft text-muted flex items-center gap-2"} dir="ltr" style={{ textAlign: "right" }}><Mail size={14} />{user.email}</div></Field>
         </div>
-        <p className="text-xs text-muted mt-2">الدور: {user.role === "admin" ? "مشرف" : user.role === "owner" ? "مالك سكن" : "طالب"}{user.isVerified ? " • موثّق ✅" : ""}</p>
+        <p className="text-xs text-muted mt-2">الدور: {user.role === "admin" ? "مشرف" : user.role === "owner" ? "مسؤول عقارات" : "طالب"}{user.isVerified ? " • موثّق ✅" : ""}</p>
       </div>
 
       <form className={card + " p-5 space-y-4"} onSubmit={submit}>
