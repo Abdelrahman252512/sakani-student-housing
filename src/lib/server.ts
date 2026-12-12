@@ -1,8 +1,8 @@
 import { cookies, headers } from "next/headers";
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { db } from "@/db";
-import { sessions, users, notifications, auditLogs, settingsTable, rateLimits } from "@/db/schema";
-import { and, eq, gt, ne } from "drizzle-orm";
+import { sessions, users, notifications, auditLogs, settingsTable, rateLimits, nameRequests } from "@/db/schema";
+import { and, eq, gt, ne, sql } from "drizzle-orm";
 
 export function hashPassword(pw: string) {
   const salt = randomBytes(16).toString("hex");
@@ -153,4 +153,24 @@ export async function revokeOtherSessions(userId: number) {
   const c = await cookies();
   const token = c.get("sakani_session")?.value || "";
   await db.delete(sessions).where(and(eq(sessions.userId, userId), ne(sessions.token, token)));
+}
+
+// Name-change requests table is created on first use so the feature needs no manual migration.
+let nameRequestsReady: Promise<void> | null = null;
+export async function ensureNameRequests() {
+  if (!nameRequestsReady) {
+    nameRequestsReady = db.execute(sql`
+      CREATE TABLE IF NOT EXISTS name_requests (
+        id serial PRIMARY KEY,
+        user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        requested_name text NOT NULL,
+        status text NOT NULL DEFAULT 'pending',
+        note text NOT NULL DEFAULT '',
+        reviewer_id integer,
+        reviewed_at timestamp,
+        created_at timestamp NOT NULL DEFAULT now()
+      )
+    `).then(() => undefined).catch(e => { nameRequestsReady = null; throw e; });
+  }
+  return nameRequestsReady;
 }
