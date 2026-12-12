@@ -93,7 +93,7 @@ const TRANSITIONS: Record<string, string[]> = {
 
 export async function POST(req: Request) {
   const me = await currentUser();
-  if (!me || (me.role !== "owner" && me.role !== "admin")) return NextResponse.json({ error: "لازم حساب مالك عشان تضيف سكن" }, { status: 403 });
+  if (!me || (me.role !== "owner" && me.role !== "admin")) return NextResponse.json({ error: "لازم حساب مسؤول عقارات عشان تضيف سكن" }, { status: 403 });
   const b = await req.json().catch(() => ({}));
   try {
     if (!String(b.title || "").trim()) return NextResponse.json({ error: "عنوان السكن مطلوب" }, { status: 400 });
@@ -151,7 +151,7 @@ export async function PATCH(req: Request) {
     const [p] = await db.select().from(properties).where(eq(properties.id, Number(b.propertyId)));
     if (!p) return NextResponse.json({ error: "السكن غير موجود" }, { status: 404 });
     const isOwner = p.ownerId === me.id, isAdmin = me.role === "admin";
-    if (!isOwner && !isAdmin) return NextResponse.json({ error: "غير مصرح بتعديل سكن مالك آخر" }, { status: 403 });
+    if (!isOwner && !isAdmin) return NextResponse.json({ error: "غير مصرح بتعديل سكن مسؤول عقارات آخر" }, { status: 403 });
     const nextImages = Array.isArray(b.images) ? cleanImageList(b.images) : cleanImageList(p.images);
     if (p.status === "published" && !nextImages.length) return NextResponse.json({ error: "لا يمكن نشر إعلان من دون صورة حقيقية" }, { status: 400 });
     if (b.action === "transition") {
