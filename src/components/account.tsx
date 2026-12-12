@@ -1,11 +1,41 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { KeyRound, ShieldCheck, Mail, UserRound, CheckCircle2, AlertCircle } from "lucide-react";
-import { patch, Ctx } from "@/lib/client";
+import { api, patch, post, Ctx } from "@/lib/client";
 import { btnP, card, Field, inp } from "./ui";
 
 const MIN_PASSWORD = 8;
+
+function NameChange({ ctx }: { ctx: Ctx }) {
+  const [name, setName] = useState("");
+  const [pending, setPending] = useState<any>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  useEffect(() => { api("/api/social?kind=name_request").then((r: any) => setPending(r.request || null)).catch(() => {}); }, []);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr("");
+    const v = name.trim();
+    if (v.length < 2) return setErr("اكتب الاسم الجديد (حرفين على الأقل)");
+    setBusy(true);
+    try {
+      const r = await post("/api/social", { action: "name_request", name: v });
+      setPending(r.request); setName(""); ctx.toast("تم إرسال طلب تغيير الاسم للمراجعة ✅");
+    } catch (e2: any) { setErr(e2?.message || "تعذّر إرسال الطلب، حاول تاني"); } finally { setBusy(false); }
+  };
+  return <div className={card + " p-5"}>
+    <p className="font-bold text-sm text-heading flex items-center gap-2"><UserRound size={16} /> تغيير الاسم</p>
+    <p className="text-xs text-muted mt-1">الاسم مش بيتغير لوحده: الطلب بيروح لمسؤول المنصة يوافق عليه أو يرفضه.</p>
+    {pending
+      ? <p className="text-sm font-bold text-amber-700 mt-3 flex items-center gap-2"><AlertCircle size={15} /> طلبك «{pending.requestedName}» قيد المراجعة.</p>
+      : <form className="mt-3 flex flex-wrap gap-2 items-end" onSubmit={submit}>
+          <div className="flex-1 min-w-[200px]"><Field label="الاسم الجديد"><input className={inp} value={name} onChange={e => setName(e.target.value)} placeholder="اكتب الاسم اللي تحبه" /></Field></div>
+          <button className={btnP} disabled={busy}>{busy ? "..." : "إرسال الطلب"}</button>
+        </form>}
+    {err && <p className="text-sm font-bold text-red-600 mt-2 flex items-center gap-1.5"><AlertCircle size={15} /> {err}</p>}
+  </div>;
+}
 
 export function AccountView({ ctx }: { ctx: Ctx }) {
   const user = ctx.user;
@@ -51,6 +81,8 @@ export function AccountView({ ctx }: { ctx: Ctx }) {
         </div>
         <p className="text-xs text-muted mt-2">الدور: {user.role === "admin" ? "مشرف" : user.role === "owner" ? "مسؤول عقارات" : "طالب"}{user.isVerified ? " • موثّق ✅" : ""}</p>
       </div>
+
+      <NameChange ctx={ctx} />
 
       <form className={card + " p-5 space-y-4"} onSubmit={submit}>
         <p className="font-bold text-sm text-heading flex items-center gap-2"><KeyRound size={16} /> تغيير كلمة المرور</p>
