@@ -42,7 +42,8 @@ export async function PATCH(req: Request) {
   if (!me) return NextResponse.json({ error: "سجّل الدخول أولًا" }, { status: 401 });
   const b = await req.json().catch(() => ({}));
   const patch: Record<string, string> = {};
-  if (b.name) patch.name = String(b.name).trim();
+  if (b.name && String(b.name).trim() && String(b.name).trim() !== me.name)
+    return NextResponse.json({ error: "تغيير الاسم بيتبعت كطلب لمسؤول المنصة من صفحة حسابي وكلمة المرور" }, { status: 400 });
   if (b.phone !== undefined) patch.phone = String(b.phone);
   if (b.university !== undefined) patch.university = String(b.university);
   if (b.faculty !== undefined) patch.faculty = String(b.faculty);
