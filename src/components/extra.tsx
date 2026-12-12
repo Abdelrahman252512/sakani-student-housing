@@ -22,14 +22,14 @@ export function MessagesView({ ctx, initialConv }: { ctx: Ctx; initialConv?: num
     <div className="max-w-6xl mx-auto px-4 py-8">
       <h1 className="text-2xl font-black text-heading mb-1">رسائلي</h1>
       <p className="text-muted text-sm mb-5">تواصل آمن داخل المنصة — متشاركش بيانات دفع خارج سكني أبدًا.</p>
-      {loading ? <Loading /> : convs.length === 0 ? <div className={card}><Empty title="لا محادثات بعد" sub="من صفحة أي سكن اضغط «مراسلة المالك» وابدأ محادثة" action={<button className={btnP} onClick={() => ctx.nav({ name: "search" })}>تصفح السكن</button>} /></div> : (
+      {loading ? <Loading /> : convs.length === 0 ? <div className={card}><Empty title="لا محادثات بعد" sub="من صفحة أي سكن اضغط «مراسلة مسؤول العقارات» وابدأ محادثة" action={<button className={btnP} onClick={() => ctx.nav({ name: "search" })}>تصفح السكن</button>} /></div> : (
         <div className="flex flex-col md:flex-row gap-4 items-stretch">
           <div className="md:w-80 shrink-0 space-y-2 max-h-[320px] md:max-h-[560px] overflow-y-auto">
             {convs.map(c => (
               <button key={c.id} onClick={() => setActive(c.id)} className={`w-full text-start p-3.5 rounded-2xl border flex gap-3 items-center transition ${active === c.id ? "bg-mint border-primary/40" : "bg-surface border-line hover:border-primary/40"}`}>
                 <Avatar name={c.other?.name || "؟"} />
                 <div className="flex-1 min-w-0">
-                  <p className="font-black text-heading text-sm truncate">{c.other?.name} <span className="text-[10px] text-muted font-bold">{c.other?.role === "owner" ? "مالك" : "طالب"}</span></p>
+                  <p className="font-black text-heading text-sm truncate">{c.other?.name} <span className="text-[10px] text-muted font-bold">{c.other?.role === "owner" ? "مسؤول عقارات" : "طالب"}</span></p>
                   <p className="text-xs text-primary font-bold truncate">{c.property?.title}</p>
                   <p className="text-xs text-muted truncate">{c.lastText || "ابدأ المحادثة…"}</p>
                 </div>
