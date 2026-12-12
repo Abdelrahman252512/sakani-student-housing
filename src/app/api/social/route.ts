@@ -90,7 +90,7 @@ export async function POST(req: Request) {
         const [r] = await db.select().from(reviews).where(eq(reviews.id, Number(b.reviewId)));
         if (!r) return NextResponse.json({ error: "غير موجود" }, { status: 404 });
         const [p] = await db.select().from(properties).where(eq(properties.id, r.propertyId));
-        if (p.ownerId !== me.id && me.role !== "admin") return NextResponse.json({ error: "الرد من مالك السكن فقط" }, { status: 403 });
+        if (p.ownerId !== me.id && me.role !== "admin") return NextResponse.json({ error: "الرد من مسؤول العقارات فقط" }, { status: 403 });
         const [nr] = await db.update(reviews).set(me.role === "admin" && b.hide ? { status: "hidden" } : { ownerResponse: String(b.text || "") }).where(eq(reviews.id, r.id)).returning();
         return NextResponse.json({ review: nr });
       }
