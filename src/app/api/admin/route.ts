@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { users, properties, units, bookings, payments, verifications, supportTickets, reports, auditLogs, faqs, reviews, settingsTable, roommateProfiles } from "@/db/schema";
+import { users, properties, units, bookings, payments, verifications, supportTickets, reports, auditLogs, faqs, reviews, settingsTable, roommateProfiles, nameRequests } from "@/db/schema";
 import { eq, desc, asc } from "drizzle-orm";
-import { currentUser, getSettings, publicUser, audit, notify, DEFAULT_SETTINGS } from "@/lib/server";
+import { currentUser, getSettings, publicUser, audit, notify, DEFAULT_SETTINGS, ensureNameRequests } from "@/lib/server";
 
 async function guard(perm?: string) {
   const me = await currentUser();
@@ -12,6 +12,8 @@ async function guard(perm?: string) {
 }
 export async function GET() {
   const g = await guard(); if ("err" in g && g.err) return g.err;
+  await ensureNameRequests();
+  const nameRequestRows = await db.select().from(nameRequests).orderBy(desc(nameRequests.createdAt)).limit(100);
   const [allUsers, allProps, allUnits, allBookings, allPayments, allVers, allTickets, allReports, logs, allFaqs, settings, allReviews, roommates] = await Promise.all([
     db.select().from(users).orderBy(desc(users.createdAt)), db.select().from(properties).orderBy(desc(properties.createdAt)),
     db.select().from(units), db.select().from(bookings).orderBy(desc(bookings.createdAt)), db.select().from(payments).orderBy(desc(payments.createdAt)),
@@ -42,7 +44,7 @@ export async function GET() {
   return NextResponse.json({
     stats, settings,
     users: allUsers.map(publicUser), properties: allProps, units: allUnits, bookings: allBookings, payments: allPayments.filter(p => p.provider !== "sandbox"),
-    verifications: allVers, tickets: allTickets, reports: allReports, audit: logs, faqs: allFaqs, reviews: allReviews, roommates,
+    nameRequests: nameRequestRows, verifications: allVers, tickets: allTickets, reports: allReports, audit: logs, faqs: allFaqs, reviews: allReviews, roommates,
   });
 }
 export async function POST(req: Request) {
@@ -55,6 +57,32 @@ export async function POST(req: Request) {
         const [u] = await db.update(users).set({ status: b.suspend ? "suspended" : "active" }).where(eq(users.id, Number(b.userId))).returning();
         await audit(g.me, b.suspend ? "user.suspend" : "user.activate", `user:${u.id}`, u.email);
         return NextResponse.json({ user: publicUser(u) });
+      }
+      case "user_name": {
+        const g = await guard(); if ("err" in g && g.err) return g.err;
+        const name = String(b.name || "").trim().replace(/\s+/g, " ");
+        if (name.length < 2 || name.length > 60) return NextResponse.json({ error: "الاسم لازم يكون من ٢ لـ ٦٠ حرف" }, { status: 400 });
+        const [u] = await db.update(users).set({ name }).where(eq(users.id, Number(b.userId))).returning();
+        if (!u) return NextResponse.json({ error: "المستخدم غير موجود" }, { status: 404 });
+        await audit(g.me, "user.name", `user:${u.id}`, name);
+        return NextResponse.json({ user: publicUser(u) });
+      }
+      case "name_request_decide": {
+        const g = await guard(); if ("err" in g && g.err) return g.err;
+        await ensureNameRequests();
+        const [r] = await db.select().from(nameRequests).where(eq(nameRequests.id, Number(b.requestId)));
+        if (!r) return NextResponse.json({ error: "الطلب غير موجود" }, { status: 404 });
+        if (r.status !== "pending") return NextResponse.json({ error: "الطلب اتراجع بالفعل" }, { status: 400 });
+        const approve = b.decision === "approve";
+        let target = null as null | typeof users.$inferSelect;
+        if (approve) {
+          const [u] = await db.update(users).set({ name: r.requestedName }).where(eq(users.id, r.userId)).returning();
+          target = u || null;
+        }
+        const [nr] = await db.update(nameRequests).set({ status: approve ? "approved" : "rejected", reviewerId: g.me!.id, reviewedAt: new Date(), note: String(b.note || "") }).where(eq(nameRequests.id, r.id)).returning();
+        await notify(r.userId, approve ? "تم تغيير اسمك ✅" : "طلب تغيير الاسم مرفوض", approve ? `اسمك بقى ${r.requestedName}` : String(b.note || "راجع الإدارة لو محتاج تفاصيل"), "account");
+        await audit(g.me, "name." + (approve ? "approve" : "reject"), `name_request:${r.id}`, r.requestedName);
+        return NextResponse.json({ request: nr, user: target ? publicUser(target) : null });
       }
       case "user_role": {
         const g = await guard("staff.permissions.manage"); if ("err" in g && g.err) return g.err;
