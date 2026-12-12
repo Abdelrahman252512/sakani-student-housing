@@ -85,21 +85,21 @@ export async function PATCH(req: Request) {
   const push = (status: string, note?: string) => [...bk.history, { status, at: new Date().toISOString(), by: me.name, note }];
   try {
     if (b.action === "accept") {
-      if (bk.ownerId !== me.id) return NextResponse.json({ error: "فقط مالك السكن يقبل الطلب" }, { status: 403 });
+      if (bk.ownerId !== me.id) return NextResponse.json({ error: "فقط مسؤول العقارات يقبل الطلب" }, { status: 403 });
       if (bk.status !== "pending_owner") return NextResponse.json({ error: "الحجز ليس بانتظار موافقتك" }, { status: 400 });
       const settings = await getSettings();
       const pct = settings.commissionPct > 0 ? settings.commissionPct : COMMISSION_FALLBACK_PCT;
       const commission = { pct, amount: Math.round(((bk.rentSubtotal - bk.discount) * pct) / 100), paid: false, paidAt: null as string | null };
-      const [nb] = await db.update(bookings).set({ snapshot: { ...(bk.snapshot || {}), commission }, status: "confirmed", history: push("confirmed", "قبل المالك الطلب — الاتفاق على الدفع بين الطالب والمالك خارج الموقع") }).where(eq(bookings.id, bk.id)).returning();
-      await notify(bk.studentId, "المالك وافق على طلبك", `حجز ${bk.code} وافق عليه المالك. تواصل مع المالك من الرسائل جوه الموقع للاتفاق على الدفع.`, "booking");
+      const [nb] = await db.update(bookings).set({ snapshot: { ...(bk.snapshot || {}), commission }, status: "confirmed", history: push("confirmed", "قبل مسؤول العقارات الطلب — الاتفاق على الدفع بين الطالب ومسؤول العقارات خارج الموقع") }).where(eq(bookings.id, bk.id)).returning();
+      await notify(bk.studentId, "مسؤول العقارات وافق على طلبك", `حجز ${bk.code} وافق عليه مسؤول العقارات. تواصل مع مسؤول العقارات من الرسائل جوه الموقع للاتفاق على الدفع.`, "booking");
       return NextResponse.json({ booking: nb });
     }
     if (b.action === "commission_paid") {
-      if (bk.ownerId !== me.id) return NextResponse.json({ error: "فقط مالك السكن يسجّل دفع العمولة" }, { status: 403 });
+      if (bk.ownerId !== me.id) return NextResponse.json({ error: "فقط مسؤول العقارات يسجّل دفع العمولة" }, { status: 403 });
       const c = (bk.snapshot as any)?.commission;
       if (!c) return NextResponse.json({ error: "لا توجد عمولة على هذا الحجز" }, { status: 400 });
       if (c.paid) return NextResponse.json({ booking: bk });
-      const [nb] = await db.update(bookings).set({ snapshot: { ...(bk.snapshot || {}), commission: { ...c, paid: true, paidAt: new Date().toISOString() } }, history: push(bk.status, "سجّل المالك دفع عمولة المنصة") }).where(eq(bookings.id, bk.id)).returning();
+      const [nb] = await db.update(bookings).set({ snapshot: { ...(bk.snapshot || {}), commission: { ...c, paid: true, paidAt: new Date().toISOString() } }, history: push(bk.status, "سجّل مسؤول العقارات دفع عمولة المنصة") }).where(eq(bookings.id, bk.id)).returning();
       await audit(me, "booking.commission_paid", `booking:${bk.id}`, `amount=${c.amount}`);
       return NextResponse.json({ booking: nb });
     }
@@ -107,7 +107,7 @@ export async function PATCH(req: Request) {
       if (bk.ownerId !== me.id) return NextResponse.json({ error: "غير مصرح" }, { status: 403 });
       if (bk.status !== "pending_owner") return NextResponse.json({ error: "لا يمكن رفض الحجز الآن" }, { status: 400 });
       const [nb] = await db.update(bookings).set({ status: "rejected", cancelReason: String(b.reason || "غير متاح"), history: push("rejected", String(b.reason || "")) }).where(eq(bookings.id, bk.id)).returning();
-      await notify(bk.studentId, "تم رفض طلب الحجز", `حجز ${bk.code}: ${b.reason || "المالك غير متاح في هذه التواريخ"}`, "booking");
+      await notify(bk.studentId, "تم رفض طلب الحجز", `حجز ${bk.code}: ${b.reason || "مسؤول العقارات غير متاح في هذه التواريخ"}`, "booking");
       return NextResponse.json({ booking: nb });
     }
     if (b.action === "cancel") {
