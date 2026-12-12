@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { favorites, reviews, bookings, conversations, messages, notifications, roommateProfiles, roommateRequests, supportTickets, reports, verifications, properties, users } from "@/db/schema";
+import { favorites, reviews, bookings, conversations, messages, notifications, roommateProfiles, roommateRequests, supportTickets, reports, verifications, properties, users, nameRequests } from "@/db/schema";
 import { eq, desc, or, and, inArray } from "drizzle-orm";
-import { currentUser, notify, matchScore, audit } from "@/lib/server";
+import { currentUser, notify, matchScore, audit, ensureNameRequests } from "@/lib/server";
 
 export async function GET(req: Request) {
   const me = await currentUser();
@@ -17,6 +17,11 @@ export async function GET(req: Request) {
       const revs = props.length ? await db.select().from(reviewsTable).where(inArray(reviewsTable.propertyId, props.map(p => p.id))) : [];
       const enriched = props.map(p => { const pu = uns.filter(u => u.propertyId === p.id); const pr = revs.filter(r => r.propertyId === p.id && r.status === "published"); return { ...p, units: pu, minPrice: pu.length ? Math.min(...pu.map(u => u.monthlyPrice)) : null, rating: pr.length ? Math.round((pr.reduce((a, r) => a + r.rating, 0) / pr.length) * 10) / 10 : null, reviewCount: pr.length }; });
       return NextResponse.json({ favorites: favs, properties: enriched });
+    }
+    if (kind === "name_request") {
+      await ensureNameRequests();
+      const [r] = await db.select().from(nameRequests).where(and(eq(nameRequests.userId, me.id), eq(nameRequests.status, "pending"))).orderBy(desc(nameRequests.createdAt));
+      return NextResponse.json({ request: r || null });
     }
     if (kind === "notifications") {
       const list = await db.select().from(notifications).where(eq(notifications.userId, me.id)).orderBy(desc(notifications.createdAt)).limit(50);
@@ -73,6 +78,17 @@ export async function POST(req: Request) {
         const [ex] = await db.select().from(favorites).where(and(eq(favorites.userId, me.id), eq(favorites.propertyId, pid)));
         if (ex) { await db.delete(favorites).where(eq(favorites.id, ex.id)); return NextResponse.json({ fav: false }); }
         await db.insert(favorites).values({ userId: me.id, propertyId: pid }); return NextResponse.json({ fav: true });
+      }
+      case "name_request": {
+        const name = String(b.name || "").trim().replace(/\s+/g, " ");
+        if (name.length < 2 || name.length > 60) return NextResponse.json({ error: "الاسم لازم يكون من ٢ لـ ٦٠ حرف" }, { status: 400 });
+        if (name === me.name) return NextResponse.json({ error: "الاسم الجديد هو نفسه الاسم الحالي" }, { status: 400 });
+        await ensureNameRequests();
+        const [pending] = await db.select().from(nameRequests).where(and(eq(nameRequests.userId, me.id), eq(nameRequests.status, "pending")));
+        if (pending) return NextResponse.json({ error: "عندك طلب تغيير اسم قيد المراجعة بالفعل" }, { status: 400 });
+        const [r] = await db.insert(nameRequests).values({ userId: me.id, requestedName: name }).returning();
+        await audit(me, "name.request", `name_request:${r.id}`, name);
+        return NextResponse.json({ request: r });
       }
       case "review": {
         const bkId = Number(b.bookingId);
