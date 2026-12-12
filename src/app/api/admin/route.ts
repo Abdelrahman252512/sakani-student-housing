@@ -58,6 +58,23 @@ export async function POST(req: Request) {
         await audit(g.me, b.suspend ? "user.suspend" : "user.activate", `user:${u.id}`, u.email);
         return NextResponse.json({ user: publicUser(u) });
       }
+      case "name_request_decide": {
+        const g = await guard(); if ("err" in g && g.err) return g.err;
+        await ensureNameRequests();
+        const [r] = await db.select().from(nameRequests).where(eq(nameRequests.id, Number(b.requestId)));
+        if (!r) return NextResponse.json({ error: "الطلب غير موجود" }, { status: 404 });
+        if (r.status !== "pending") return NextResponse.json({ error: "الطلب اتراجع بالفعل" }, { status: 400 });
+        const approve = b.decision === "approve";
+        let target = null as null | typeof users.$inferSelect;
+        if (approve) {
+          const [u] = await db.update(users).set({ name: r.requestedName }).where(eq(users.id, r.userId)).returning();
+          target = u || null;
+        }
+        const [nr] = await db.update(nameRequests).set({ status: approve ? "approved" : "rejected", reviewerId: g.me!.id, reviewedAt: new Date(), note: String(b.note || "") }).where(eq(nameRequests.id, r.id)).returning();
+        await notify(r.userId, approve ? "تم تغيير اسمك ✅" : "طلب تغيير الاسم مرفوض", approve ? `اسمك بقى ${r.requestedName}` : String(b.note || "راجع الإدارة لو محتاج تفاصيل"), "account");
+        await audit(g.me, "name." + (approve ? "approve" : "reject"), `name_request:${r.id}`, r.requestedName);
+        return NextResponse.json({ request: nr, user: target ? publicUser(target) : null });
+      }
       case "user_role": {
         const g = await guard("staff.permissions.manage"); if ("err" in g && g.err) return g.err;
         const role = ["student", "owner", "admin"].includes(b.role) ? b.role : "student";
