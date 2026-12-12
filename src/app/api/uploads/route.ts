@@ -14,7 +14,7 @@ export async function GET() {
 export async function POST(req: Request) {
   const me = await currentUser();
   if (!me || (me.role !== "owner" && me.role !== "admin")) {
-    return NextResponse.json({ error: "لازم حساب مالك عشان ترفع صور" }, { status: 403 });
+    return NextResponse.json({ error: "لازم حساب مسؤول عقارات عشان ترفع صور" }, { status: 403 });
   }
   if (!storageConfigured()) {
     return NextResponse.json({ error: "رفع الصور غير مفعّل حاليًا — استخدم رابط صورة https" }, { status: 503 });
