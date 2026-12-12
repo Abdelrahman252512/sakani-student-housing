@@ -6,7 +6,7 @@ import {
   CalendarDays, Wallet, GraduationCap, Building2, MessageCircle, Star, CheckCircle2, Clock, Flag,
   Wifi, Snowflake, Bath, UtensilsCrossed, WashingMachine, BookOpen, Refrigerator, ShieldCheck as Sec, Sparkles,
   ArrowLeft, LogOut, LayoutDashboard, HeartHandshake, LifeBuoy, SlidersHorizontal, Eye, EyeOff, Share2, BadgeCheck, FileText, Scale, KeyRound, Sun, Moon, Smartphone } from "lucide-react";
-import { api, post, egp, fmtDate, today, addDays, Ctx, View, PROP_TYPES } from "@/lib/client";
+import { api, post, egp, fmtDate, today, addDays, Ctx, View, PROP_TYPES, verificationTypeLabel } from "@/lib/client";
 import { btnP, btnS, card, Empty, Loading, Field, inp, Modal, VerifiedBadge, Stars, Avatar } from "@/components/ui";
 import { PropertyCard, QuoteBox } from "@/components/cards";
 import { StudentDash, OwnerDash } from "@/components/dashboards";
@@ -111,7 +111,7 @@ export default function App() {
             {navLink({ name: "search" }, "ابحث عن سكن")}
             {navLink({ name: "roommates" }, "شريك سكن", true)}
             {navLink({ name: "how" }, "كيف يعمل؟")}
-            {navLink({ name: "owners" }, "للملّاك")}
+            {navLink({ name: "owners" }, "لمسؤولي العقارات")}
           </nav>
           <div className="ms-auto flex items-center gap-1.5">
             <ThemeToggle open={panel === "theme"} onToggle={() => setPanel(p => p === "theme" ? null : "theme")} />
@@ -133,8 +133,8 @@ export default function App() {
                   <Avatar name={user.name} size={32} /><span className="text-sm font-black text-heading hidden sm:block max-w-[110px] truncate">{user.name}</span><ChevronDown size={15} className="text-muted" />
                 </button>
                 {panel === "user" && <div className="absolute start-0 top-full mt-2 w-60 max-w-[calc(100vw-1rem)] bg-surface border border-line rounded-2xl shadow-xl p-2 z-[70]">
-                  <div className="px-3 py-2 border-b border-line mb-1"><p className="font-black text-heading text-sm">{user.name}</p><p className="text-xs text-muted" dir="ltr" style={{ textAlign: "right" }}>{user.email}</p><span className="text-[10px] bg-mint text-primary-dark font-black px-2 py-0.5 rounded-full">{user.role === "admin" ? "مشرف" : user.role === "owner" ? "مالك سكن" : "طالب"}{user.isVerified ? " • موثّق ✅" : ""}</span></div>
-                  {[{ v: dashFor(), l: user.role === "admin" ? "وحدة تحكم الإدارة" : user.role === "owner" ? "لوحة المالك" : "لوحتي وحجوزاتي", i: LayoutDashboard }, { v: { name: "messages" }, l: "رسائلي", i: MessageCircle }, { v: { name: "roommates" }, l: "شريك السكن", i: HeartHandshake }, { v: { name: "support" }, l: "الدعم الفني", i: LifeBuoy }].map(x => (
+                  <div className="px-3 py-2 border-b border-line mb-1"><p className="font-black text-heading text-sm">{user.name}</p><p className="text-xs text-muted" dir="ltr" style={{ textAlign: "right" }}>{user.email}</p><span className="text-[10px] bg-mint text-primary-dark font-black px-2 py-0.5 rounded-full">{user.role === "admin" ? "مشرف" : user.role === "owner" ? "مسؤول عقارات" : "طالب"}{user.isVerified ? " • موثّق ✅" : ""}</span></div>
+                  {[{ v: dashFor(), l: user.role === "admin" ? "وحدة تحكم الإدارة" : user.role === "owner" ? "لوحة مسؤول العقارات" : "لوحتي وحجوزاتي", i: LayoutDashboard }, { v: { name: "messages" }, l: "رسائلي", i: MessageCircle }, { v: { name: "roommates" }, l: "شريك السكن", i: HeartHandshake }, { v: { name: "support" }, l: "الدعم الفني", i: LifeBuoy }].map(x => (
                     <button key={x.l} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-ink hover:bg-mint hover:text-primary" onClick={() => nav(x.v as View)}><x.i size={16} />{x.l}</button>))}
                   <button className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-ink hover:bg-mint hover:text-primary" onClick={() => nav({ name: "account" })}><KeyRound size={16} /> حسابي وكلمة المرور</button>
                   <button className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-red-600 hover:bg-red-50" onClick={logout}><LogOut size={16} /> تسجيل الخروج</button>
@@ -148,7 +148,7 @@ export default function App() {
           </div>
         </div>
         {panel === "menu" && <nav className="lg:hidden border-t border-line px-4 py-3 flex flex-col gap-1 bg-surface" aria-label="قائمة الجوال">
-          {navLink({ name: "search" }, "ابحث عن سكن")}{navLink({ name: "roommates" }, "شريك سكن", true)}{navLink({ name: "how" }, "كيف يعمل؟")}{navLink({ name: "owners" }, "للملّاك")}
+          {navLink({ name: "search" }, "ابحث عن سكن")}{navLink({ name: "roommates" }, "شريك سكن", true)}{navLink({ name: "how" }, "كيف يعمل؟")}{navLink({ name: "owners" }, "لمسؤولي العقارات")}
           {user && <>
             <button onClick={() => guarded({ name: "favorites" })} className="px-3 py-2 rounded-lg text-sm font-bold text-ink hover:text-primary text-start">المفضلة</button>
             <button onClick={() => guarded({ name: "messages" })} className="px-3 py-2 rounded-lg text-sm font-bold text-ink hover:text-primary text-start">رسائلي</button>
@@ -169,7 +169,7 @@ export default function App() {
           !user ? <div className={card + " max-w-lg mx-auto my-16"}><Empty title="سجّل دخولك أولًا" sub="الصفحة دي للأعضاء فقط" action={<button className={btnP} onClick={() => setAuthMode("login")}>تسجيل الدخول</button>} /></div> :
           view.name === "dashboard" ? <StudentDash ctx={ctx} initialTab={view.tab} /> :
           view.name === "favorites" ? <StudentDash ctx={ctx} initialTab="favorites" /> :
-          view.name === "owner" ? (user.role === "owner" || user.role === "admin" ? <OwnerDash ctx={ctx} initialTab={view.tab} /> : <div className={card + " max-w-lg mx-auto my-16"}><Empty title="لوحة المالك لحسابات الملاك" sub="حسابك الحالي حساب طالب. لو عندك سكن تعرضه، اعمل حساب مالك منفصل وابدأ من صفحة «للملّاك»." action={<button className={btnP} onClick={() => nav({ name: "owners" })}>صفحة للملّاك</button>} /></div>) :
+          view.name === "owner" ? (user.role === "owner" || user.role === "admin" ? <OwnerDash ctx={ctx} initialTab={view.tab} /> : <div className={card + " max-w-lg mx-auto my-16"}><Empty title="لوحة مسؤول العقارات لحسابات مسؤولي العقارات" sub="حسابك الحالي حساب طالب. لو عندك سكن تعرضه، اعمل حساب مسؤول عقارات منفصل وابدأ من صفحة «لمسؤولي العقارات»." action={<button className={btnP} onClick={() => nav({ name: "owners" })}>صفحة لمسؤولي العقارات</button>} /></div>) :
           view.name === "admin" ? (user.role === "admin" ? <AdminView ctx={ctx} initialTab={view.tab} /> : <div className={card + " max-w-lg mx-auto my-16"}><Empty title="غير مصرح" sub="وحدة تحكم الإدارة للمشرفين فقط" /></div>) :
           view.name === "messages" ? <MessagesView ctx={ctx} initialConv={view.id} /> :
           view.name === "roommates" ? <RoommatesView ctx={ctx} /> :
@@ -189,9 +189,9 @@ export default function App() {
             <button className="text-start hover:text-white" onClick={() => guarded({ name: "roommates" })}>شريك سكن</button>
             <button className="text-start hover:text-white" onClick={() => guarded({ name: "dashboard" })}>حجوزاتي</button>
             <button className="text-start hover:text-white" onClick={() => guarded({ name: "support" })}>الدعم الفني</button></div></div>
-          <div><h4 className="font-black mb-3">للملّاك</h4><div className="flex flex-col gap-2 text-sm text-white/70">
+          <div><h4 className="font-black mb-3">لمسؤولي العقارات</h4><div className="flex flex-col gap-2 text-sm text-white/70">
             <button className="text-start hover:text-white" onClick={() => nav({ name: "owners" })}>اعرض سكنك</button>
-            <button className="text-start hover:text-white" onClick={() => { if (!user) { toast("لوحة المالك محتاجة تسجيل دخول بحساب مالك", "err"); setAuthRole("student"); setAuthMode("login"); } else if (user.role === "student") { toast("حسابك طالب — لوحة المالك للحسابات اللي عندها سكن", "err"); nav({ name: "owners" }); } else { nav({ name: "owner" }); } }}>لوحة المالك</button>
+            <button className="text-start hover:text-white" onClick={() => { if (!user) { toast("لوحة مسؤول العقارات محتاجة تسجيل دخول بحساب مسؤول عقارات", "err"); setAuthRole("student"); setAuthMode("login"); } else if (user.role === "student") { toast("حسابك طالب — لوحة مسؤول العقارات للحسابات اللي عندها سكن", "err"); nav({ name: "owners" }); } else { nav({ name: "owner" }); } }}>لوحة مسؤول العقارات</button>
             <span>العمولة الحالية {settings?.commissionPct ?? 0}٪</span></div></div>
           <div><h4 className="font-black mb-3">ثقة وأمان</h4><div className="text-sm text-white/70 space-y-2">
             <p>مراجعة مستندات التوثيق قبل ظهور الشارة</p><p>راجع شروط الإلغاء قبل إرسال طلب الحجز</p>
@@ -262,7 +262,7 @@ function AuthModal({ ctx, mode, setMode, onClose, initialRole = "student" }: any
       <form onSubmit={submit} className="space-y-4">
         {mode === "register" && <>
           <div className="grid grid-cols-2 gap-2">
-            {[{ v: "student", l: "أنا طالب 🎓" }, { v: "owner", l: "أنا مالك سكن 🏠" }].map(r => <button type="button" key={r.v} onClick={() => setF({ ...f, role: r.v })} className={`py-2.5 rounded-xl border-2 font-black text-sm transition ${f.role === r.v ? "border-primary bg-mint text-primary-dark" : "border-line text-muted"}`}>{r.l}</button>)}
+            {[{ v: "student", l: "أنا طالب 🎓" }, { v: "owner", l: "أنا مسؤول عقارات 🏠" }].map(r => <button type="button" key={r.v} onClick={() => setF({ ...f, role: r.v })} className={`py-2.5 rounded-xl border-2 font-black text-sm transition ${f.role === r.v ? "border-primary bg-mint text-primary-dark" : "border-line text-muted"}`}>{r.l}</button>)}
           </div>
           <Field label="الاسم بالكامل"><input className={inp} value={f.name} onChange={e => setF({ ...f, name: e.target.value })} required placeholder="مثال: أحمد محمود" /></Field>
           {f.role === "student" && <div className="grid grid-cols-2 gap-3">
@@ -343,7 +343,7 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
         <div className="grid sm:grid-cols-3 gap-4">
           {[{ i: ShieldCheck, t: "توثيق حقيقي مش مجرد شارة", d: "كل شارة «موثّق» مرتبطة بسجل مراجعة مستندات ومعاينة — وتقدر تشوف تاريخ التوثيق في صفحة السكن." },
             { i: Wallet, t: "تفاصيل السعر قبل الطلب", d: "تعرض الصفحة الإيجار والتأمين والرسوم المسجلة. الأرقام تقديرية ولا تعني تحصيل أموال." },
-            { i: CalendarDays, t: "الدفع الإلكتروني غير مفعّل", d: "يمكن إرسال طلب للمالك، لكن لا يُؤكد الطلب ماليًا ولا تُدخل بيانات بطاقة." }].map(x => (
+            { i: CalendarDays, t: "الدفع الإلكتروني غير مفعّل", d: "يمكن إرسال طلب لمسؤول العقارات، لكن لا يُؤكد الطلب ماليًا ولا تُدخل بيانات بطاقة." }].map(x => (
             <div key={x.t} className={card + " p-5 flex gap-3.5"}><span className="w-11 h-11 rounded-2xl bg-mint text-primary flex items-center justify-center shrink-0"><x.i size={22} /></span><div><h3 className="font-black text-heading">{x.t}</h3><p className="text-sm text-muted leading-relaxed mt-1">{x.d}</p></div></div>))}
         </div>
       </section>
@@ -366,7 +366,7 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
       <section className="max-w-7xl mx-auto px-4 pt-12">
         <div className="flex items-end justify-between mb-5"><div><h2 className="text-2xl font-black text-heading">سكن مميز النهاردة</h2><p className="text-muted text-sm">من السكن المنشور والمتاح فعلًا للحجز</p></div>
           <button className="text-primary font-black text-sm flex items-center gap-1" onClick={() => ctx.nav({ name: "search" })}>عرض الكل <ArrowLeft size={16} /></button></div>
-        {featured.length === 0 ? <div className={card}><Empty title="لسه مفيش سكن منشور" sub="كن أول مالك يعرض سكنه للطلاب في دمياط" action={<button className={btnP} onClick={() => ctx.nav({ name: "owners" })}>اعرض سكنك</button>} /></div>
+        {featured.length === 0 ? <div className={card}><Empty title="لسه مفيش سكن منشور" sub="كن أول مسؤول عقارات يعرض سكنه للطلاب في دمياط" action={<button className={btnP} onClick={() => ctx.nav({ name: "owners" })}>اعرض سكنك</button>} /></div>
           : <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">{featured.map((p: any) => <PropertyCard key={p.id} ctx={ctx} p={p} />)}</div>}
       </section>
 
@@ -385,7 +385,7 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
       <section className="max-w-7xl mx-auto px-4 pt-14 grid lg:grid-cols-2 gap-5">
         <div className={card + " p-6"}>
           <h2 className="text-xl font-black text-heading mb-4">إزاي تحجز على سكني؟</h2>
-          {[{ n: 1, t: "ابحث وقارن", d: "فلتر بالمدينة والجامعة والميزانية وقارن لحد ٣ سكن جنب بعض." }, { n: 2, t: "شوف السعر الكامل", d: "اختار التواريخ والوحدة — السعر يتحسب من الخادم وبيتثبّت في حجزك." }, { n: 3, t: "المالك يقبل طلبك", d: "طلبك بيروح للمالك، وبعد القبول تكملوا الكلام في الرسائل جوه الموقع وتتفقوا على الدفع بينكم." }, { n: 4, t: "استلم سكنك", d: "بيظهر لك العنوان وبيانات المالك، وتتواصل معاه مباشرة." }].map(x => (
+          {[{ n: 1, t: "ابحث وقارن", d: "فلتر بالمدينة والجامعة والميزانية وقارن لحد ٣ سكن جنب بعض." }, { n: 2, t: "شوف السعر الكامل", d: "اختار التواريخ والوحدة — السعر يتحسب من الخادم وبيتثبّت في حجزك." }, { n: 3, t: "مسؤول العقارات يقبل طلبك", d: "طلبك بيروح لمسؤول العقارات، وبعد القبول تكملوا الكلام في الرسائل جوه الموقع وتتفقوا على الدفع بينكم." }, { n: 4, t: "استلم سكنك", d: "بيظهر لك العنوان وبيانات مسؤول العقارات، وتتواصل معاه مباشرة." }].map(x => (
             <div key={x.n} className="flex gap-3.5 py-3 border-b border-line last:border-0"><span className="w-8 h-8 rounded-full bg-primary text-white font-black flex items-center justify-center shrink-0">{x.n}</span><div><p className="font-black text-heading text-sm">{x.t}</p><p className="text-sm text-muted">{x.d}</p></div></div>))}
           <button className={btnP + " mt-4"} onClick={() => ctx.nav({ name: "search" })}>ابدأ البحث دلوقتي</button>
         </div>
@@ -393,11 +393,11 @@ function Home({ ctx, boot }: { ctx: Ctx; boot: any }) {
           <ShieldCheck size={150} className="absolute -bottom-6 -start-6 text-white/5" />
           <h2 className="text-xl font-black mb-3 relative">شارة التوثيق عندنا معناها إيه فعلًا؟</h2>
           <ul className="space-y-2.5 text-sm text-white/85 relative">
-            {["المالك قدّم مستندات هوية وملكية (أو حق تأجير) وفريق سكني راجعها يدويًا.", "في حالات المعاينة بيتم زيارة السكن والتأكد من مطابقته للصور والوصف.", "الشارة مرتبطة بسجل توثيق له تاريخ ومراجِع — لا يستطيع المالك منحها لنفسه.", "لو التوثيق اترفض أو انتهى، الشارة بتتشال والإعلان بيرجع لحالة «يحتاج توثيق»."].map(x => <li key={x} className="flex gap-2"><CheckCircle2 size={17} className="text-accent shrink-0 mt-0.5" />{x}</li>)}
+            {["مسؤول العقارات قدّم مستندات هوية وملكية (أو حق تأجير) وفريق سكني راجعها يدويًا.", "في حالات المعاينة بيتم زيارة السكن والتأكد من مطابقته للصور والوصف.", "الشارة مرتبطة بسجل توثيق له تاريخ ومراجِع — لا يستطيع مسؤول العقارات منحها لنفسه.", "لو التوثيق اترفض أو انتهى، الشارة بتتشال والإعلان بيرجع لحالة «يحتاج توثيق»."].map(x => <li key={x} className="flex gap-2"><CheckCircle2 size={17} className="text-accent shrink-0 mt-0.5" />{x}</li>)}
           </ul>
           <div className="mt-5 flex gap-2 relative">
             <button className="bg-accent text-[#123B40] font-black text-sm px-5 py-2.5 rounded-xl" onClick={() => ctx.nav({ name: "search", q: { verified: true } })}>السكن الموثّق فقط</button>
-            <button className="border border-white/30 font-bold text-sm px-5 py-2.5 rounded-xl hover:bg-white/10" onClick={() => ctx.nav({ name: "owners" })}>أنا مالك — وثّق سكني</button>
+            <button className="border border-white/30 font-bold text-sm px-5 py-2.5 rounded-xl hover:bg-white/10" onClick={() => ctx.nav({ name: "owners" })}>أنا مسؤول عقارات — وثّق سكني</button>
           </div>
         </div>
       </section>
@@ -573,7 +573,7 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
     try {
       const r = await post("/api/bookings", { propertyId: p.id, unitId, checkIn, checkOut, guests, notes, idempotencyKey: idemKey });
       trackEvent("booking_request_submitted", { property_type: String(p.type || "unknown"), role: String(ctx.user.role) });
-      ctx.toast(`تم إرسال طلب الحجز ${r.booking.code} للمالك ✅`);
+      ctx.toast(`تم إرسال طلب الحجز ${r.booking.code} لمسؤول العقارات ✅`);
       ctx.nav(ctx.user.role === "owner" ? { name: "owner", tab: "bookings" } : { name: "dashboard" });
     } catch (e: any) { ctx.toast(e.message, "err"); } finally { setBusy(false); }
   };
@@ -589,7 +589,7 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
     try {
       const r = await post("/api/social", { action: "start_conversation", propertyId: p.id, text });
       setMsgOpen(false);
-      ctx.toast("اتبعتت رسالتك للمالك ✅");
+      ctx.toast("اتبعتت رسالتك لمسؤول العقارات ✅");
       ctx.nav({ name: "messages", id: r.conversation.id });
     } catch (e: any) { ctx.toast(e.message, "err"); } finally { setMsgBusy(false); }
   };
@@ -672,18 +672,18 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
               <div key={r.id} className="border-b border-line last:border-0 pb-4">
                 <div className="flex items-center gap-3"><Avatar name={r.student?.name || ""} size={36} /><div><p className="font-black text-heading text-sm">{r.student?.name} <span className="text-muted font-medium text-xs">{r.student?.university}</span></p><Stars v={r.rating} size={14} /></div><span className="ms-auto text-[11px] text-muted">{fmtDate(r.createdAt)}</span></div>
                 <p className="text-sm text-muted mt-2 leading-relaxed">{r.text}</p>
-                {r.ownerResponse && <p className="bg-mint/60 rounded-xl p-3 text-[13px] mt-2"><b className="text-primary-dark">رد المالك:</b> {r.ownerResponse}</p>}
+                {r.ownerResponse && <p className="bg-mint/60 rounded-xl p-3 text-[13px] mt-2"><b className="text-primary-dark">رد مسؤول العقارات:</b> {r.ownerResponse}</p>}
               </div>))}</div>}
           </section>
 
           <section className={card + " p-5 flex flex-wrap items-center gap-4"}>
             <Avatar name={p.owner?.name || ""} size={54} />
             <div className="flex-1 min-w-[180px]">
-              <p className="font-black text-heading">{p.owner?.name} {p.owner?.isVerified && <span className="text-primary text-xs font-black">مالك موثّق ✅</span>}</p>
+              <p className="font-black text-heading">{p.owner?.name} {p.owner?.isVerified && <span className="text-primary text-xs font-black">مسؤول عقارات موثّق ✅</span>}</p>
               <p className="text-xs text-muted">عضو منذ {fmtDate(p.owner?.createdAt)}</p>
-              {p.isVerified && data.verifications?.length > 0 && <p className="text-xs text-primary-dark font-bold mt-1 flex items-center gap-1"><BadgeCheck size={14} /> آخر توثيق: {data.verifications[0].type} — {fmtDate(data.verifications[0].reviewedAt)}</p>}
+              {p.isVerified && data.verifications?.length > 0 && <p className="text-xs text-primary-dark font-bold mt-1 flex items-center gap-1"><BadgeCheck size={14} /> آخر توثيق: {verificationTypeLabel(data.verifications[0].type)} — {fmtDate(data.verifications[0].reviewedAt)}</p>}
             </div>
-            <button className={btnS} onClick={openMessage}><MessageCircle size={16} /> مراسلة المالك</button>
+            <button className={btnS} onClick={openMessage}><MessageCircle size={16} /> مراسلة مسؤول العقارات</button>
           </section>
           <p className="text-xs text-muted flex items-center gap-1.5"><ShieldCheck size={14} className="text-primary" /> {p.addressNote} — العنوان التفصيلي وبيانات الاتصال لا تظهر إلا بعد تأكيد الحجز حمايةً للخصوصية.</p>
         </div>
@@ -703,13 +703,13 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
             <Field label={unit?.unitType?.includes("سرير") ? "عدد الأسرّة" : "عدد الأفراد"}>
               <select className={inp} value={guests} onChange={e => setGuests(Number(e.target.value))}>{[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select>
             </Field>
-            <Field label="ملاحظات للمالك (اختياري)"><input className={inp} value={notes} onChange={e => setNotes(e.target.value)} placeholder="مثال: أفضل سرير سفلي…" /></Field>
+            <Field label="ملاحظات لمسؤول العقارات (اختياري)"><input className={inp} value={notes} onChange={e => setNotes(e.target.value)} placeholder="مثال: أفضل سرير سفلي…" /></Field>
             {quoteData ? <QuoteBox q={quoteData} settings={ctx.settings} /> : <p className="text-sm text-muted bg-soft rounded-xl p-3">اختار وحدة وتواريخ صحيحة (حد أدنى ١٤ يوم) عشان يظهر السعر المفصل.</p>}
             <button className={btnP + " w-full !py-3.5 !text-base"} disabled={busy || !unit || unit.freeBeds <= 0} onClick={book}>
               {unit && unit.freeBeds <= 0 ? "الوحدة ممتلئة في التواريخ دي" : busy ? "جارٍ إرسال الطلب…" : "اطلب الحجز — بدون دفع الآن"}
             </button>
-            <p className="text-[11px] text-muted text-center leading-relaxed">طلبك بيروح للمالك للمراجعة. بعد ما يقبل تكملوا الكلام في الرسائل جوه الموقع وتتفقوا على الدفع بينكم خارج الموقع، ومفيش دفع داخل الموقع.</p>
-            <button className={btnS + " w-full"} onClick={openMessage}><MessageCircle size={16} /> اسأل المالك قبل الحجز</button>
+            <p className="text-[11px] text-muted text-center leading-relaxed">طلبك بيروح لمسؤول العقارات للمراجعة. بعد ما يقبل تكملوا الكلام في الرسائل جوه الموقع وتتفقوا على الدفع بينكم خارج الموقع، ومفيش دفع داخل الموقع.</p>
+            <button className={btnS + " w-full"} onClick={openMessage}><MessageCircle size={16} /> اسأل مسؤول العقارات قبل الحجز</button>
           </div>
           <div className="bg-mint/70 border border-primary/10 rounded-2xl p-4 mt-3 text-[12px] text-primary-dark space-y-1.5">
             <p className="flex gap-1.5"><ShieldCheck size={15} /> التأمين بيرجع لك كامل بعد تسليم السكن بحالته.</p>
@@ -718,7 +718,7 @@ function PropertyDetail({ ctx, id }: { ctx: Ctx; id: number }) {
           </div>
         </aside>
       </div>
-      {msgOpen && <Modal title="رسالة للمالك" onClose={() => setMsgOpen(false)}>
+      {msgOpen && <Modal title="رسالة لمسؤول العقارات" onClose={() => setMsgOpen(false)}>
         <div className="space-y-4">
           <p className="text-xs text-muted">الرسالة بتوصل لصاحب السكن جوه المنصة. عدّلها براحتك قبل الإرسال — مفيش حاجة بتتبعت لوحدها.</p>
           <Field label="نص الرسالة"><textarea className={inp} rows={4} value={msgText} onChange={e => setMsgText(e.target.value)} /></Field>
@@ -752,20 +752,20 @@ function HowView({ ctx, boot }: any) {
     <div className="grid md:grid-cols-2 gap-5">
       <div className={card + " p-6"}><GraduationCap className="text-primary mb-3" size={30} /><h2 className="font-black text-heading text-lg mb-3">للطالب</h2>
         <ol className="space-y-3 text-sm text-muted leading-relaxed list-none">
-          {["ابحث حسب المدينة والجامعة والميزانية والمرافق.", "راجع بيانات كل إعلان والأسعار التي أدخلها المالك.", "أرسل طلب حجز إلى المالك وتابع حالته من حسابك.", "الدفع الإلكتروني غير مفعّل حاليًا؛ لا تُدخل بيانات بطاقة أو محفظة.", "يمكن إضافة تقييم بعد تسجيل إقامة مكتملة على المنصة."].map((x, i) => <li key={i} className="flex gap-2.5"><span className="w-6 h-6 rounded-full bg-mint text-primary font-black text-xs flex items-center justify-center shrink-0">{i + 1}</span>{x}</li>)}
+          {["ابحث حسب المدينة والجامعة والميزانية والمرافق.", "راجع بيانات كل إعلان والأسعار التي أدخلها مسؤول العقارات.", "أرسل طلب حجز إلى مسؤول العقارات وتابع حالته من حسابك.", "الدفع الإلكتروني غير مفعّل حاليًا؛ لا تُدخل بيانات بطاقة أو محفظة.", "يمكن إضافة تقييم بعد تسجيل إقامة مكتملة على المنصة."].map((x, i) => <li key={i} className="flex gap-2.5"><span className="w-6 h-6 rounded-full bg-mint text-primary font-black text-xs flex items-center justify-center shrink-0">{i + 1}</span>{x}</li>)}
         </ol>
         <button className={btnP + " mt-5"} onClick={() => ctx.nav({ name: "search" })}>ابحث عن سكنك</button>
       </div>
-      <div className={card + " p-6"}><Building2 className="text-primary mb-3" size={30} /><h2 className="font-black text-heading text-lg mb-3">للمالك</h2>
+      <div className={card + " p-6"}><Building2 className="text-primary mb-3" size={30} /><h2 className="font-black text-heading text-lg mb-3">لمسؤول العقارات</h2>
         <ol className="space-y-3 text-sm text-muted leading-relaxed list-none">
-          {["أدخل بيانات السكن والوحدات والأسعار، ثم أرسل الإعلان للمراجعة.", "ارفع مستندات الهوية والملكية أو حق التأجير؛ لا تظهر شارة التوثيق قبل المراجعة.", "تابع طلبات الحجز وتواصل مع الطلاب من لوحة المالك.", "حدّث الأسعار والتوافر، وتظهر التغييرات بعد نشر الإعلان.", `العمولة الحالية ${s.commissionPct ?? 0}٪؛ راجع الشروط المعروضة قبل نشر أي إعلان.`].map((x, i) => <li key={i} className="flex gap-2.5"><span className="w-6 h-6 rounded-full bg-mint text-primary font-black text-xs flex items-center justify-center shrink-0">{i + 1}</span>{x}</li>)}
+          {["أدخل بيانات السكن والوحدات والأسعار، ثم أرسل الإعلان للمراجعة.", "ارفع مستندات الهوية والملكية أو حق التأجير؛ لا تظهر شارة التوثيق قبل المراجعة.", "تابع طلبات الحجز وتواصل مع الطلاب من لوحة مسؤول العقارات.", "حدّث الأسعار والتوافر، وتظهر التغييرات بعد نشر الإعلان.", `العمولة الحالية ${s.commissionPct ?? 0}٪؛ راجع الشروط المعروضة قبل نشر أي إعلان.`].map((x, i) => <li key={i} className="flex gap-2.5"><span className="w-6 h-6 rounded-full bg-mint text-primary font-black text-xs flex items-center justify-center shrink-0">{i + 1}</span>{x}</li>)}
         </ol>
         <button className={btnP + " mt-5"} onClick={() => ctx.nav({ name: "owners" })}>اعرض سكنك عندنا</button>
       </div>
     </div>
     <div className={card + " p-6 mt-5"}>
       <h2 className="font-black text-heading text-lg mb-3">الدفع وشروط الإلغاء</h2>
-      <p className="text-sm text-muted leading-relaxed">الدفع الإلكتروني والاسترداد عبر المنصة غير مفعّلين حاليًا. لا تُدخل بيانات دفع. اتفق مع المالك على شروط الإقامة قبل إرسال طلب الحجز.</p>
+      <p className="text-sm text-muted leading-relaxed">الدفع الإلكتروني والاسترداد عبر المنصة غير مفعّلين حاليًا. لا تُدخل بيانات دفع. اتفق مع مسؤول العقارات على شروط الإقامة قبل إرسال طلب الحجز.</p>
     </div>
     <div className="text-center mt-8"><button className={btnS} onClick={() => ctx.user ? ctx.nav({ name: "support" }) : ctx.openAuth("register")}>لسه عندك سؤال؟ كلمنا في الدعم</button></div>
   </div>;
@@ -773,14 +773,14 @@ function HowView({ ctx, boot }: any) {
 
 function OwnersInfo({ ctx }: { ctx: Ctx }) {
   const s = ctx.settings || {};
-  const start = () => ctx.user?.role === "owner" || ctx.user?.role === "admin" ? ctx.nav({ name: "owner", tab: "new" }) : ctx.user ? ctx.toast("حسابك الحالي طالب — سجّل حساب مالك منفصل لعرض السكن", "err") : ctx.openAuth("register", "owner");
+  const start = () => ctx.user?.role === "owner" || ctx.user?.role === "admin" ? ctx.nav({ name: "owner", tab: "new" }) : ctx.user ? ctx.toast("حسابك الحالي طالب — سجّل حساب مسؤول عقارات منفصل لعرض السكن", "err") : ctx.openAuth("register", "owner");
   return <div className="max-w-6xl mx-auto px-4 py-10">
     <div className="bg-deep rounded-3xl text-white p-7 sm:p-10 flex flex-wrap gap-6 items-center relative overflow-hidden">
       <Building2 size={170} className="absolute -bottom-8 -start-8 text-white/5" />
       <div className="flex-1 min-w-[260px] relative">
         <h1 className="text-3xl sm:text-4xl font-black leading-snug">عندك شقة أو غرف فاضية في دمياط أو رأس البر؟</h1>
         <p className="text-white/75 mt-3 leading-relaxed">حوّلها لسكن طلابي بدخل شهري منتظم طوال العام الدراسي. طلاب جامعة دمياط وحورس والمعاهد بيدوّروا على سكن زي بتاعك دلوقتي — من غير وسطاء ولا إعلانات عشوائية.</p>
-        <div className="flex flex-wrap gap-5 mt-5 text-sm"><span>إدارة الوحدات والأسعار من لوحة المالك</span><span>مراجعة الإعلانات قبل النشر</span><span>متابعة طلبات الحجز من حسابك</span></div>
+        <div className="flex flex-wrap gap-5 mt-5 text-sm"><span>إدارة الوحدات والأسعار من لوحة مسؤول العقارات</span><span>مراجعة الإعلانات قبل النشر</span><span>متابعة طلبات الحجز من حسابك</span></div>
       </div>
       <button className="bg-accent text-[#123B40] font-black px-7 py-3.5 rounded-2xl text-lg relative hover:brightness-105 transition" onClick={start}>أضف سكنك مجانًا</button>
     </div>
@@ -791,10 +791,10 @@ function OwnersInfo({ ctx }: { ctx: Ctx }) {
     <div className={card + " p-6 mt-5"}>
       <h2 className="font-black text-heading text-lg mb-3">خطوات البدء (١٠ دقائق)</h2>
       <div className="grid sm:grid-cols-4 gap-3 text-center">
-        {["أنشئ حساب مالك", "أضف السكن والغرف والأسعار", "قدّم مستندات التوثيق", "استقبل طلبات الطلاب"].map((x, i) => (
+        {["أنشئ حساب مسؤول عقارات", "أضف السكن والغرف والأسعار", "قدّم مستندات التوثيق", "استقبل طلبات الطلاب"].map((x, i) => (
           <div key={x} className="bg-mint/60 rounded-2xl p-4"><span className="w-8 h-8 rounded-full bg-primary text-white font-black inline-flex items-center justify-center">{i + 1}</span><p className="font-bold text-heading text-sm mt-2">{x}</p></div>))}
       </div>
       <button className={btnP + " mt-5"} onClick={start}>ابدأ دلوقتي</button>
     </div>
   </div>;
-}
+    }
