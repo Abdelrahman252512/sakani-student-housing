@@ -66,7 +66,7 @@ export function StudentDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string
             <form className={card + " p-5 space-y-4"} onSubmit={async e => { e.preventDefault(); try { const r = await patch("/api/auth", profile); ctx.setUser(r.user); ctx.toast("تم حفظ بياناتك ✅"); setProfile(p => ({ ...p, currentPassword: "", newPassword: "" })); } catch (err: any) { ctx.toast(err.message, "err"); } }}>
               <h3 className="font-black text-heading text-lg">البيانات الشخصية</h3>
               <div className="grid sm:grid-cols-2 gap-4">
-                <Field label="الاسم"><input className={inp} value={profile.name} onChange={e => setProfile({ ...profile, name: e.target.value })} required /></Field>
+                <Field label="الاسم"><input className={inp + " bg-soft text-muted"} value={profile.name} readOnly /><span className="block text-[11px] text-muted mt-1">لتغيير الاسم ابعت طلب من «حسابي وكلمة المرور» ومسؤول المنصة يوافق عليه.</span></Field>
                 <Field label="الجامعة"><select className={inp} value={profile.university} onChange={e => setProfile({ ...profile, university: e.target.value })}><option value="">—</option>{(ctx.settings?.universities || []).map((u: string) => <option key={u}>{u}</option>)}</select></Field>
                 <Field label="الكلية"><input className={inp} value={profile.faculty} onChange={e => setProfile({ ...profile, faculty: e.target.value })} /></Field>
                 <Field label="المدينة"><select className={inp} value={profile.city} onChange={e => setProfile({ ...profile, city: e.target.value })}>{(ctx.settings?.cities || []).map((c: string) => <option key={c}>{c}</option>)}</select></Field>
