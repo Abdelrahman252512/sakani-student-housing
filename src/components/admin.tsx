@@ -7,6 +7,21 @@ import { btnP, btnS, btnD, card, Empty, Loading, Field, inp, ConfirmBtn } from "
 import { BookingCard } from "./cards";
 import { trackListingReviewMutation, trackListingStatusChange, trackPropertyVerificationDecision } from "@/lib/analytics";
 
+function NameEditor({ user, onSave }: { user: any; onSave: (name: string) => Promise<any> }) {
+  const [v, setV] = useState(user.name || "");
+  const [busy, setBusy] = useState(false);
+  const dirty = v.trim() !== user.name;
+  const save = async () => {
+    if (!dirty || busy) return;
+    setBusy(true);
+    try { await onSave(v.trim()); } finally { setBusy(false); }
+  };
+  return <div className="flex items-center gap-1.5">
+    <input value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === "Enter") save(); }} aria-label="اسم المستخدم" className="border border-line rounded-lg px-2 py-1 text-xs font-bold w-40" />
+    {dirty && <button type="button" onClick={save} disabled={busy} className="text-primary text-[11px] font-black">{busy ? "..." : "حفظ"}</button>}
+  </div>;
+}
+
 const MODULES = [
   { id: "overview", label: "نظرة تنفيذية", icon: LayoutDashboard },
   { id: "users", label: "المستخدمون والأدوار", icon: Users },
@@ -94,16 +109,27 @@ export function AdminView({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
               </div>
             </div>
           </>}
-          {tab === "users" && <div className={card + " overflow-x-auto"}><table className="w-full min-w-[760px]">
+          {tab === "users" && <div className="space-y-3">
+            {(d.nameRequests || []).some((r: any) => r.status === "pending") && <div className={card + " p-4"}>
+              <p className="font-black text-heading text-sm mb-3">طلبات تغيير الاسم</p>
+              <div className="space-y-2">{(d.nameRequests || []).filter((r: any) => r.status === "pending").map((r: any) => <div key={r.id} className="flex flex-wrap gap-2 items-center justify-between border-b border-line/60 last:border-0 pb-2 last:pb-0">
+                <div><b className="text-sm text-heading">{nameOf(r.userId)}</b> <span className="text-xs text-muted">→ {r.requestedName}</span><span className="block text-[11px] text-muted">{fmtDate(r.createdAt)}</span></div>
+                <div className="flex gap-2">
+                  <button className={btnP} onClick={() => act({ action: "name_request_decide", requestId: r.id, decision: "approve" }, "تم تغيير الاسم ✅")}>موافقة</button>
+                  <button className={btnD} onClick={() => act({ action: "name_request_decide", requestId: r.id, decision: "reject" }, "تم رفض الطلب")}>رفض</button>
+                </div>
+              </div>)}</div>
+            </div>}
+            <div className={card + " overflow-x-auto"}><table className="w-full min-w-[760px]">
             <thead className="bg-soft border-b border-line"><tr><th className={th}>المستخدم</th><th className={th}>البريد</th><th className={th}>الدور</th><th className={th}>الحالة</th><th className={th}>موثّق</th><th className={th}>إجراءات</th></tr></thead>
             <tbody>{d.users.map((u: any) => <tr key={u.id} className="border-b border-line/60 hover:bg-mint/30">
-              <td className={td}><b className="text-heading">{u.name}</b><span className="block text-[11px] text-muted">{u.university || u.city}</span></td>
+              <td className={td}><NameEditor user={u} onSave={(name: string) => act({ action: "user_name", userId: u.id, name }, "تم تغيير الاسم ✅")} /><span className="block text-[11px] text-muted mt-1">{u.university || u.city}</span></td>
               <td className={td} dir="ltr" style={{ textAlign: "right" }}>{u.email}</td>
               <td className={td}><select className="border border-line rounded-lg px-2 py-1 text-xs font-bold" value={u.role} onChange={e => act({ action: "user_role", userId: u.id, role: e.target.value })}><option value="student">طالب</option><option value="owner">مسؤول عقارات</option><option value="admin">مشرف</option></select></td>
               <td className={td}><span className={`text-[11px] font-bold px-2 py-1 rounded-full ${u.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700"}`}>{u.status === "active" ? "نشط" : "موقوف"}</span></td>
               <td className={td}>{u.isVerified ? "✅" : "—"}</td>
               <td className={td}>{u.id !== ctx.user?.id && (u.status === "active" ? <button className="text-red-600 text-xs font-bold flex items-center gap-1" onClick={() => act({ action: "user_status", userId: u.id, suspend: true })}><Ban size={13} /> إيقاف</button> : <button className="text-emerald-600 text-xs font-bold" onClick={() => act({ action: "user_status", userId: u.id, suspend: false })}>تفعيل</button>)}</td>
-            </tr>)}</tbody></table></div>}
+            </tr>)}</tbody></table></div></div>}
           {tab === "listings" && <div className="space-y-3">{d.properties.map((p: any) => {
             const st = LISTING_STATUS[p.status] || { ar: p.status, cls: "" };
             return <div key={p.id} className={card + " p-4 flex flex-wrap gap-3 items-center"}>
