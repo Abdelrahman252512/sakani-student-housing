@@ -7,21 +7,6 @@ import { btnP, btnS, btnD, card, Empty, Loading, Field, inp, ConfirmBtn } from "
 import { BookingCard } from "./cards";
 import { trackListingReviewMutation, trackListingStatusChange, trackPropertyVerificationDecision } from "@/lib/analytics";
 
-function NameEditor({ user, onSave }: { user: any; onSave: (name: string) => Promise<any> }) {
-  const [v, setV] = useState(user.name || "");
-  const [busy, setBusy] = useState(false);
-  const dirty = v.trim() !== user.name;
-  const save = async () => {
-    if (!dirty || busy) return;
-    setBusy(true);
-    try { await onSave(v.trim()); } finally { setBusy(false); }
-  };
-  return <div className="flex items-center gap-1.5">
-    <input value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === "Enter") save(); }} aria-label="اسم المستخدم" className="border border-line rounded-lg px-2 py-1 text-xs font-bold w-40" />
-    {dirty && <button type="button" onClick={save} disabled={busy} className="text-primary text-[11px] font-black">{busy ? "..." : "حفظ"}</button>}
-  </div>;
-}
-
 const MODULES = [
   { id: "overview", label: "نظرة تنفيذية", icon: LayoutDashboard },
   { id: "users", label: "المستخدمون والأدوار", icon: Users },
@@ -123,7 +108,7 @@ export function AdminView({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
             <div className={card + " overflow-x-auto"}><table className="w-full min-w-[760px]">
             <thead className="bg-soft border-b border-line"><tr><th className={th}>المستخدم</th><th className={th}>البريد</th><th className={th}>الدور</th><th className={th}>الحالة</th><th className={th}>موثّق</th><th className={th}>إجراءات</th></tr></thead>
             <tbody>{d.users.map((u: any) => <tr key={u.id} className="border-b border-line/60 hover:bg-mint/30">
-              <td className={td}><NameEditor user={u} onSave={(name: string) => act({ action: "user_name", userId: u.id, name }, "تم تغيير الاسم ✅")} /><span className="block text-[11px] text-muted mt-1">{u.university || u.city}</span></td>
+              <td className={td}><b className="text-heading">{u.name}</b><span className="block text-[11px] text-muted">{u.university || u.city}</span></td>
               <td className={td} dir="ltr" style={{ textAlign: "right" }}>{u.email}</td>
               <td className={td}><select className="border border-line rounded-lg px-2 py-1 text-xs font-bold" value={u.role} onChange={e => act({ action: "user_role", userId: u.id, role: e.target.value })}><option value="student">طالب</option><option value="owner">مسؤول عقارات</option><option value="admin">مشرف</option></select></td>
               <td className={td}><span className={`text-[11px] font-bold px-2 py-1 rounded-full ${u.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700"}`}>{u.status === "active" ? "نشط" : "موقوف"}</span></td>
