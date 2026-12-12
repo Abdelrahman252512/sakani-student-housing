@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState, useCallback } from "react";
 import { LayoutDashboard, Users, Building2, ShieldCheck, CalendarCheck, CreditCard, HeartHandshake, LifeBuoy, Flag, FileText, Settings, ScrollText, Plug, Star, Download, Ban, CheckCircle2, Eye, EyeOff, Trash2, PlusCircle, Activity } from "lucide-react";
-import { api, post, patch, egp, fmtDate, fmtTime, Ctx, BOOKING_STATUS, LISTING_STATUS, PAY_STATUS } from "@/lib/client";
+import { api, post, patch, egp, fmtDate, fmtTime, Ctx, BOOKING_STATUS, LISTING_STATUS, PAY_STATUS, verificationTypeLabel } from "@/lib/client";
 import { btnP, btnS, btnD, card, Empty, Loading, Field, inp, ConfirmBtn } from "./ui";
 import { BookingCard } from "./cards";
 import { trackListingReviewMutation, trackListingStatusChange, trackPropertyVerificationDecision } from "@/lib/analytics";
@@ -59,7 +59,7 @@ export function AdminView({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
         <div className="flex-1 w-full min-w-0 space-y-4">
           {tab === "overview" && <>
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
-              <Stat label="إجمالي المستخدمين" value={s.users} sub={`${s.students} طالب • ${s.owners} مالك`} />
+              <Stat label="إجمالي المستخدمين" value={s.users} sub={`${s.students} طالب • ${s.owners} مسؤول عقارات`} />
               <Stat label="إعلانات منشورة" value={s.published} sub={`${s.pendingListings} بانتظار المراجعة`} />
               <Stat label="أسرّة / وحدات نشطة" value={s.beds} />
               <Stat label="حجوزات مؤكدة ومكتملة" value={s.confirmed} sub={`من إجمالي ${s.bookingsTotal}`} />
@@ -99,7 +99,7 @@ export function AdminView({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
             <tbody>{d.users.map((u: any) => <tr key={u.id} className="border-b border-line/60 hover:bg-mint/30">
               <td className={td}><b className="text-heading">{u.name}</b><span className="block text-[11px] text-muted">{u.university || u.city}</span></td>
               <td className={td} dir="ltr" style={{ textAlign: "right" }}>{u.email}</td>
-              <td className={td}><select className="border border-line rounded-lg px-2 py-1 text-xs font-bold" value={u.role} onChange={e => act({ action: "user_role", userId: u.id, role: e.target.value })}><option value="student">طالب</option><option value="owner">مالك</option><option value="admin">مشرف</option></select></td>
+              <td className={td}><select className="border border-line rounded-lg px-2 py-1 text-xs font-bold" value={u.role} onChange={e => act({ action: "user_role", userId: u.id, role: e.target.value })}><option value="student">طالب</option><option value="owner">مسؤول عقارات</option><option value="admin">مشرف</option></select></td>
               <td className={td}><span className={`text-[11px] font-bold px-2 py-1 rounded-full ${u.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-700"}`}>{u.status === "active" ? "نشط" : "موقوف"}</span></td>
               <td className={td}>{u.isVerified ? "✅" : "—"}</td>
               <td className={td}>{u.id !== ctx.user?.id && (u.status === "active" ? <button className="text-red-600 text-xs font-bold flex items-center gap-1" onClick={() => act({ action: "user_status", userId: u.id, suspend: true })}><Ban size={13} /> إيقاف</button> : <button className="text-emerald-600 text-xs font-bold" onClick={() => act({ action: "user_status", userId: u.id, suspend: false })}>تفعيل</button>)}</td>
@@ -110,10 +110,10 @@ export function AdminView({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.images?.[0]} alt="" className="w-24 h-16 object-cover rounded-lg" />
               <div className="flex-1 min-w-[220px]"><p className="font-black text-heading text-sm flex flex-wrap gap-2 items-center">{p.title}<span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${st.cls}`}>{st.ar}</span>{p.isVerified && <span className="text-[10px] bg-primary text-white px-2 py-0.5 rounded-full font-bold">موثّق</span>}{p.featured && <span className="text-[10px] bg-accent px-2 py-0.5 rounded-full font-black">مميز</span>}</p>
-                <p className="text-xs text-muted">المالك: {nameOf(p.ownerId)} • {p.city} • 👁 {p.views} • {d.units.filter((u: any) => u.propertyId === p.id).length} وحدة • أُنشئ {fmtDate(p.createdAt)}</p></div>
+                <p className="text-xs text-muted">مسؤول العقارات: {nameOf(p.ownerId)} • {p.city} • 👁 {p.views} • {d.units.filter((u: any) => u.propertyId === p.id).length} وحدة • أُنشئ {fmtDate(p.createdAt)}</p></div>
               <div className="flex flex-wrap gap-2">
                 {p.status === "pending_review" && <><button className={btnP} onClick={async () => { try { const r = await trackListingReviewMutation("approved", p, p.status, () => patch("/api/properties", { propertyId: p.id, action: "transition", to: "published" })); ctx.toast("اتنشر الإعلان ✅"); load(); } catch (e: any) { ctx.toast(e.message, "err"); } }}><CheckCircle2 size={15} /> موافقة ونشر</button>
-                  <button className={btnD} onClick={async () => { const reason = prompt("سبب الرفض (سيصل للمالك):") || "بيانات ناقصة"; try { await trackListingReviewMutation("rejected", p, p.status, () => patch("/api/properties", { propertyId: p.id, action: "transition", to: "rejected", reason })); load(); } catch (e: any) { ctx.toast(e.message, "err"); } }}>رفض</button>
+                  <button className={btnD} onClick={async () => { const reason = prompt("سبب الرفض (سيصل لمسؤول العقارات):") || "بيانات ناقصة"; try { await trackListingReviewMutation("rejected", p, p.status, () => patch("/api/properties", { propertyId: p.id, action: "transition", to: "rejected", reason })); load(); } catch (e: any) { ctx.toast(e.message, "err"); } }}>رفض</button>
                   <button className={btnS} onClick={async () => { try { const r = await patch("/api/properties", { propertyId: p.id, action: "transition", to: "verification_required" }); trackListingStatusChange(p, p.status, r.property.status); load(); } catch (e: any) { ctx.toast(e.message, "err"); } }}>طلب توثيق</button></>}
                 {p.status === "published" && <button className={btnD} onClick={async () => { try { const r = await patch("/api/properties", { propertyId: p.id, action: "transition", to: "suspended" }); trackListingStatusChange(p, p.status, r.property.status); load(); } catch (e: any) { ctx.toast(e.message, "err"); } }}>تعليق</button>}
                 {p.status === "suspended" && <button className={btnP} onClick={async () => { try { const r = await patch("/api/properties", { propertyId: p.id, action: "transition", to: "published" }); trackListingStatusChange(p, p.status, r.property.status); load(); } catch (e: any) { ctx.toast(e.message, "err"); } }}>إعادة نشر</button>}
@@ -123,7 +123,7 @@ export function AdminView({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
             </div>; })}</div>}
           {tab === "verification" && (d.verifications.length === 0 ? <div className={card}><Empty title="لا طلبات توثيق" /></div> : <div className="space-y-3">{d.verifications.map((v: any) => (
             <div key={v.id} className={card + " p-4"}>
-              <div className="flex flex-wrap gap-2 items-center"><b className="text-heading">{v.type}</b><span className="text-xs text-muted">من {nameOf(v.userId)}{v.propertyId ? ` • سكن: ${titleOf(v.propertyId)}` : " • توثيق حساب"}</span>
+              <div className="flex flex-wrap gap-2 items-center"><b className="text-heading">{verificationTypeLabel(v.type)}</b><span className="text-xs text-muted">من {nameOf(v.userId)}{v.propertyId ? ` • سكن: ${titleOf(v.propertyId)}` : " • توثيق حساب"}</span>
                 <span className={`ms-auto text-[11px] font-bold px-2.5 py-1 rounded-full ${v.status === "approved" ? "bg-emerald-100 text-emerald-800" : v.status === "rejected" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}`}>{v.status === "approved" ? "معتمد" : v.status === "rejected" ? "مرفوض" : "بانتظار المراجعة"}</span></div>
               <p className="text-sm text-muted mt-1.5">📄 <span dir="ltr">{v.documentName}</span> — {v.evidenceNote}</p>
               <p className="text-[11px] text-muted">قُدّم {fmtTime(v.createdAt)}{v.reviewedAt && ` • رُوجع ${fmtTime(v.reviewedAt)} بواسطة ${nameOf(v.reviewerId)}`}{v.reason && ` • السبب: ${v.reason}`}</p>
@@ -134,9 +134,9 @@ export function AdminView({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
             </div>))}</div>)}
           {tab === "bookings" && <AdminBookings ctx={ctx} />}
           {tab === "commissions" && <div className={card + " overflow-x-auto"}><table className="w-full min-w-[560px]">
-            <thead className="bg-soft border-b border-line"><tr><th className={th}>الحجز</th><th className={th}>المالك</th><th className={th}>المبلغ</th><th className={th}>الحالة</th></tr></thead>
+            <thead className="bg-soft border-b border-line"><tr><th className={th}>الحجز</th><th className={th}>مسؤول العقارات</th><th className={th}>المبلغ</th><th className={th}>الحالة</th></tr></thead>
             <tbody>{d.bookings.filter((b: any) => b.snapshot?.commission).map((b: any) => { const c = b.snapshot.commission; return <tr key={b.id} className="border-b border-line/60"><td className={td} dir="ltr" style={{ textAlign: "right" }}>{b.code}</td><td className={td}>{nameOf(b.ownerId)}</td><td className={td + " font-bold"}>{egp(c.amount)}</td><td className={td}><span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${c.paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>{c.paid ? "مدفوعة" : "غير مدفوعة"}</span></td></tr>; })}</tbody></table>
-            {!d.bookings.some((b: any) => b.snapshot?.commission) && <p className="p-4 text-sm text-muted">لا توجد عمولات بعد. تظهر هنا بعد ما المالك يقبل أي طلب.</p>}</div>}
+            {!d.bookings.some((b: any) => b.snapshot?.commission) && <p className="p-4 text-sm text-muted">لا توجد عمولات بعد. تظهر هنا بعد ما مسؤول العقارات يقبل أي طلب.</p>}</div>}
           {tab === "payments" && <div className={card + " overflow-x-auto"}><table className="w-full min-w-[700px]">
             <thead className="bg-soft border-b border-line"><tr><th className={th}>المرجع</th><th className={th}>الحجز</th><th className={th}>المستخدم</th><th className={th}>المبلغ</th><th className={th}>الطريقة / المزود</th><th className={th}>الحالة</th><th className={th}>التاريخ</th></tr></thead>
             <tbody>{d.payments.map((p: any) => <tr key={p.id} className="border-b border-line/60"><td className={td} dir="ltr" style={{ textAlign: "right" }}>{p.ref}</td><td className={td}>{d.bookings.find((b: any) => b.id === p.bookingId)?.code || p.bookingId}</td><td className={td}>{nameOf(p.userId)}</td><td className={td + (p.amount < 0 ? " text-violet-700 font-bold" : " font-bold")}>{egp(p.amount)}</td><td className={td}>{p.method} ({p.provider})</td><td className={td}>{PAY_STATUS[p.status] || p.status}</td><td className={td}>{fmtTime(p.createdAt)}</td></tr>)}</tbody></table>
@@ -151,7 +151,7 @@ export function AdminView({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
                {r.status === "open" && <div className="flex gap-2 mt-2"><button className={btnP} onClick={() => act({ action: "report_resolve", reportId: r.id, status: "resolved" })}>حل البلاغ</button>{r.propertyId && <button className={btnD} onClick={async () => { const property = d.properties.find((p: any) => p.id === r.propertyId); const result = await act({ action: "report_resolve", reportId: r.id, status: "resolved", suspendProperty: true }); if (result && property) trackListingStatusChange(property, property.status, "suspended"); }}>حل + تعليق الإعلان</button>}<button className={btnS} onClick={() => act({ action: "report_resolve", reportId: r.id, status: "dismissed" })}>رفض البلاغ</button></div>}
             </div>))}</div>)}
           {tab === "reviews" && <div className="space-y-3">{d.reviews.map((r: any) => (
-            <div key={r.id} className={card + " p-4 flex flex-wrap gap-3 items-center"}><div className="flex-1 min-w-[220px]"><p className="font-bold text-heading text-sm">{nameOf(r.studentId)} {"⭐".repeat(r.rating)} <span className="text-xs text-muted font-medium">عن {titleOf(r.propertyId)}</span></p><p className="text-sm text-muted mt-0.5">{r.text}</p>{r.ownerResponse && <p className="text-xs mt-1"><b>رد المالك:</b> {r.ownerResponse}</p>}</div>
+            <div key={r.id} className={card + " p-4 flex flex-wrap gap-3 items-center"}><div className="flex-1 min-w-[220px]"><p className="font-bold text-heading text-sm">{nameOf(r.studentId)} {"⭐".repeat(r.rating)} <span className="text-xs text-muted font-medium">عن {titleOf(r.propertyId)}</span></p><p className="text-sm text-muted mt-0.5">{r.text}</p>{r.ownerResponse && <p className="text-xs mt-1"><b>رد مسؤول العقارات:</b> {r.ownerResponse}</p>}</div>
               <span className={`text-[11px] font-bold px-2 py-1 rounded-full ${r.status === "published" ? "bg-emerald-100 text-emerald-800" : "bg-slate-200"}`}>{r.status === "published" ? "منشور" : "مخفي"}</span>
               <button className={btnS} onClick={() => act({ action: "review_moderate", reviewId: r.id, hide: r.status === "published" })}>{r.status === "published" ? <><EyeOff size={14} /> إخفاء</> : <><Eye size={14} /> نشر</>}</button>
             </div>))}</div>}
@@ -235,9 +235,9 @@ function SettingsAdmin({ settings, act }: any) {
   return <form className={card + " p-5 space-y-5"} onSubmit={e => { e.preventDefault(); save(); }}>
     <h3 className="font-black text-heading text-lg">العمولات والرسوم</h3>
     <div className="grid sm:grid-cols-3 gap-4">
-      <Field label="عمولة المنصة من المالك (٪)" hint="تنطبق على الحجوزات الجديدة فقط"><input type="number" min={0} max={30} className={inp} value={s.commissionPct} onChange={e => setS({ ...s, commissionPct: e.target.value })} /></Field>
+      <Field label="عمولة المنصة من مسؤول العقارات (٪)" hint="تنطبق على الحجوزات الجديدة فقط"><input type="number" min={0} max={30} className={inp} value={s.commissionPct} onChange={e => setS({ ...s, commissionPct: e.target.value })} /></Field>
       <Field label="رسوم خدمة الطالب (٪)"><input type="number" min={0} max={20} className={inp} value={s.serviceFeePct} onChange={e => setS({ ...s, serviceFeePct: e.target.value })} /></Field>
-      <Field label="رقم إنستاباي لتحصيل العمولة" hint="يظهر للمالك بعد قبول الحجز"><input className={inp} dir="ltr" style={{ textAlign: "right" }} value={s.commissionPayNumber || ""} onChange={e => setS({ ...s, commissionPayNumber: e.target.value })} /></Field>
+      <Field label="رقم إنستاباي لتحصيل العمولة" hint="يظهر لمسؤول العقارات بعد قبول الحجز"><input className={inp} dir="ltr" style={{ textAlign: "right" }} value={s.commissionPayNumber || ""} onChange={e => setS({ ...s, commissionPayNumber: e.target.value })} /></Field>
       <Field label="وضع الدفع"><input className={inp} value="غير مفعّل" readOnly /><span className="text-xs text-muted">لا يمكن تفعيله قبل ربط بوابة دفع فعلية.</span></Field>
     </div>
     <p className="rounded-xl bg-amber-50 text-amber-900 border border-amber-200 p-3 text-sm">سياسة الإلغاء والاسترداد عبر الموقع غير مفعّلة؛ لا يُنفّذ الموقع أي استرداد إلكتروني.</p>
