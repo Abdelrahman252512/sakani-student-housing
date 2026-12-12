@@ -23,6 +23,16 @@ export const sessions = pgTable("sessions", {
   expiresAt: timestamp("expires_at").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+export const nameRequests = pgTable("name_requests", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  requestedName: text("requested_name").notNull(),
+  status: text("status").notNull().default("pending"), // pending | approved | rejected
+  note: text("note").notNull().default(""),
+  reviewerId: integer("reviewer_id"),
+  reviewedAt: timestamp("reviewed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
 export const properties = pgTable("properties", {
   id: serial("id").primaryKey(),
   ownerId: integer("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
