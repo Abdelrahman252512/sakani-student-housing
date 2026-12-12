@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState, useCallback } from "react";
 import { CalendarCheck, Heart, Bell, UserRound, LayoutDashboard, Building2, PlusCircle, ShieldCheck, Star, Wallet, Trash2, Pencil, Pause, Play, Send, BedDouble, TrendingUp, FileCheck2, Archive, ImagePlus, X, Loader2 } from "lucide-react";
-import { api, post, patch, egp, fmtDate, fmtTime, Ctx, LISTING_STATUS, PROP_TYPES, UNIT_TYPES } from "@/lib/client";
+import { api, post, patch, egp, fmtDate, fmtTime, Ctx, LISTING_STATUS, PROP_TYPES, UNIT_TYPES, verificationTypeLabel } from "@/lib/client";
 import { btnP, btnS, btnD, card, Empty, Loading, Field, inp, Modal, VerifiedBadge, ConfirmBtn } from "./ui";
 import { BookingCard, PropertyCard } from "./cards";
 import { trackEvent, trackListingStatusChange } from "@/lib/analytics";
@@ -110,7 +110,7 @@ export function OwnerDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="flex flex-wrap items-center gap-3 mb-6">
-        <div><h1 className="text-2xl font-black text-heading">لوحة المالك — {ctx.user?.name}</h1><p className="text-muted text-sm flex items-center gap-2">{ctx.user?.isVerified ? <VerifiedBadge small /> : <span className="text-amber-700 font-bold">حسابك غير موثّق بعد — قدّم مستنداتك من تبويب التوثيق</span>}</p></div>
+        <div><h1 className="text-2xl font-black text-heading">لوحة مسؤول العقارات — {ctx.user?.name}</h1><p className="text-muted text-sm flex items-center gap-2">{ctx.user?.isVerified ? <VerifiedBadge small /> : <span className="text-amber-700 font-bold">حسابك غير موثّق بعد — قدّم مستنداتك من تبويب التوثيق</span>}</p></div>
         <button className={btnP + " ms-auto"} onClick={() => setTab("new")}><PlusCircle size={17} /> أضف سكن جديد</button>
       </div>
       <div className="flex flex-col lg:flex-row gap-5 items-start">
@@ -149,7 +149,7 @@ export function OwnerDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
                   <h3 className="font-black text-heading flex items-center gap-2"><FileCheck2 className="text-primary" /> تقديم مستندات توثيق</h3>
                   <p className="text-[13px] text-muted">التوثيق بيتم بمراجعة بشرية من فريق سكني — الشارة لا تظهر إلا بعد اعتماد حقيقي مسجل. المستندات تُحفظ بشكل خاص ولا تظهر للطلاب.</p>
                   <div className="grid sm:grid-cols-2 gap-4">
-                    <Field label="نوع التوثيق"><select className={inp} value={verForm.type} onChange={e => setVerForm({ ...verForm, type: e.target.value })}><option>ملكية العقار</option><option>هوية المالك</option><option>حق التأجير من الباطن</option><option>معاينة ميدانية</option></select></Field>
+                    <Field label="نوع التوثيق"><select className={inp} value={verForm.type} onChange={e => setVerForm({ ...verForm, type: e.target.value })}><option>ملكية العقار</option><option value="هوية المالك">هوية مسؤول العقارات</option><option>حق التأجير من الباطن</option><option>معاينة ميدانية</option></select></Field>
                     <Field label="السكن المرتبط (اختياري)"><select className={inp} value={verForm.propertyId} onChange={e => setVerForm({ ...verForm, propertyId: e.target.value })}><option value="">توثيق حسابي الشخصي</option>{props.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</select></Field>
                     <Field label="اسم المستند"><input className={inp} placeholder="مثال: عقد الملكية.pdf" value={verForm.documentName} onChange={e => setVerForm({ ...verForm, documentName: e.target.value })} required /></Field>
                     <Field label="رفع المستند"><input type="file" accept=".pdf,.jpg,.png" className={inp} onChange={e => setVerForm({ ...verForm, documentName: e.target.files?.[0]?.name || verForm.documentName })} /></Field>
@@ -158,7 +158,7 @@ export function OwnerDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
                   <button className={btnP}><Send size={16} /> إرسال للمراجعة</button>
                 </form>
                 <div className={card + " p-5"}><h3 className="font-black text-heading mb-3">طلباتي السابقة</h3>
-                  {vers.length === 0 ? <p className="text-muted text-sm">لا توجد طلبات بعد</p> : <div className="divide-y divide-line">{vers.map((v: any) => <div key={v.id} className="py-3 flex flex-wrap gap-2 items-center"><span className="font-bold text-sm text-heading">{v.type}</span>{v.property && <span className="text-xs text-muted">{v.property.title}</span>}<span className={`ms-auto text-[11px] font-bold px-2.5 py-1 rounded-full ${v.status === "approved" ? "bg-emerald-100 text-emerald-800" : v.status === "rejected" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}`}>{v.status === "approved" ? "معتمد ✅" : v.status === "rejected" ? "مرفوض" : "قيد المراجعة ⏳"}</span>{v.reason && <p className="w-full text-xs text-red-600">سبب الرفض: {v.reason} — عدّل وقدّم تاني</p>}<p className="w-full text-[11px] text-muted">{v.documentName} • قُدّم {fmtDate(v.createdAt)}{v.reviewedAt && ` • رُوجع ${fmtDate(v.reviewedAt)}`}</p></div>)}</div>}
+                  {vers.length === 0 ? <p className="text-muted text-sm">لا توجد طلبات بعد</p> : <div className="divide-y divide-line">{vers.map((v: any) => <div key={v.id} className="py-3 flex flex-wrap gap-2 items-center"><span className="font-bold text-sm text-heading">{verificationTypeLabel(v.type)}</span>{v.property && <span className="text-xs text-muted">{v.property.title}</span>}<span className={`ms-auto text-[11px] font-bold px-2.5 py-1 rounded-full ${v.status === "approved" ? "bg-emerald-100 text-emerald-800" : v.status === "rejected" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}`}>{v.status === "approved" ? "معتمد ✅" : v.status === "rejected" ? "مرفوض" : "قيد المراجعة ⏳"}</span>{v.reason && <p className="w-full text-xs text-red-600">سبب الرفض: {v.reason} — عدّل وقدّم تاني</p>}<p className="w-full text-[11px] text-muted">{v.documentName} • قُدّم {fmtDate(v.createdAt)}{v.reviewedAt && ` • رُوجع ${fmtDate(v.reviewedAt)}`}</p></div>)}</div>}
                 </div>
               </div>
             ) : tab === "reviews" ? <OwnerReviews ctx={ctx} props={props} />
