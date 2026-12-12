@@ -108,7 +108,7 @@ export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any;
           </div>
           <p className="text-[13px] text-muted mt-1">{b.unit?.name} • {b.guests} {b.guests > 1 ? "أفراد" : "فرد"} • من {fmtDate(b.checkIn)} إلى {fmtDate(b.checkOut)}</p>
           {perspective !== "student" && <p className="text-[13px] text-muted flex items-center gap-2 mt-1"><Avatar name={b.student?.name || ""} size={22} /> الطالب: <b className="text-ink">{b.student?.name}</b> {b.student?.university && `— ${b.student.university}`}</p>}
-          {perspective === "student" && <p className="text-[13px] text-muted mt-1">المالك: <b className="text-ink">{b.owner?.name}</b>{accepted && <> • العنوان: {b.property?.neighborhood}، {b.property?.city} (التفصيلي مع المالك)</>}</p>}
+          {perspective === "student" && <p className="text-[13px] text-muted mt-1">مسؤول العقارات: <b className="text-ink">{b.owner?.name}</b>{accepted && <> • العنوان: {b.property?.neighborhood}، {b.property?.city} (التفصيلي مع مسؤول العقارات)</>}</p>}
           {b.notes && <p className="text-[13px] bg-soft rounded-lg px-3 py-2 mt-2 text-muted">📝 {b.notes}</p>}
           <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2.5 text-[13px]">
             <span>الإجمالي: <b className="text-primary">{egp(b.total)}</b></span>
@@ -127,11 +127,11 @@ export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any;
         </div>
       </div>
       <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-line">
-        {perspective === "student" && accepted && <p className="w-full text-[12px] text-muted">اتفق مع المالك على الدفع بينكم خارج الموقع. التواريخ محجوزة لك لحد ما أحدكم يلغي.</p>}
+        {perspective === "student" && accepted && <p className="w-full text-[12px] text-muted">اتفق مع مسؤول العقارات على الدفع بينكم خارج الموقع. التواريخ محجوزة لك لحد ما أحدكم يلغي.</p>}
         {perspective === "student" && b.status === "completed" && <button className={btnP} onClick={() => setReviewOpen(true)}><Star size={16} /> قيّم إقامتك</button>}
         {perspective === "owner" && b.status === "pending_owner" && <><button className={btnP} disabled={busy} onClick={() => act("accept")}><CheckCircle2 size={16} /> قبول الطلب</button><button className={btnD} disabled={busy} onClick={() => act("reject", { reason: "غير متاح في التواريخ دي" })}><XCircle size={16} /> رفض</button></>}
         {(perspective === "owner" || perspective === "admin") && accepted && <button className={btnS} disabled={busy} onClick={() => act("complete")}>إنهاء الإقامة (اكتملت)</button>}
-        {["pending_owner", "awaiting_payment", "confirmed"].includes(b.status) && <ConfirmBtn label="إلغاء الحجز" className={btnS + " !text-red-600 !border-red-200 hover:!border-red-400"} confirmLabel="اضغط تاني لتأكيد الإلغاء" onConfirm={() => act("cancel", { reason: "إلغاء من " + (perspective === "student" ? "الطالب" : "المالك") })} />}
+        {["pending_owner", "awaiting_payment", "confirmed"].includes(b.status) && <ConfirmBtn label="إلغاء الحجز" className={btnS + " !text-red-600 !border-red-200 hover:!border-red-400"} confirmLabel="اضغط تاني لتأكيد الإلغاء" onConfirm={() => act("cancel", { reason: "إلغاء من " + (perspective === "student" ? "الطالب" : "مسؤول العقارات") })} />}
         <button className={btnS} onClick={message}><MessageCircle size={16} /> مراسلة</button>
         {perspective === "student" && <button className={btnS} onClick={async () => { try { await post("/api/social", { action: "report", propertyId: b.propertyId, reason: "مشكلة في حجز " + b.code, details: prompt("اكتب تفاصيل البلاغ للإدارة:") || "" }); ctx.toast("وصل بلاغك للإدارة وهيتراجع"); } catch (e: any) { ctx.toast(e.message, "err"); } }}><Flag size={15} /> إبلاغ</button>}
       </div>
@@ -144,4 +144,4 @@ export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any;
       </Modal>}
     </div>
   );
-}
+        }
