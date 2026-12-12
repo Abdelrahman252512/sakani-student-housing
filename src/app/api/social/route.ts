@@ -25,7 +25,20 @@ export async function GET(req: Request) {
     }
     if (kind === "notifications") {
       const list = await db.select().from(notifications).where(eq(notifications.userId, me.id)).orderBy(desc(notifications.createdAt)).limit(50);
-      return NextResponse.json({ notifications: list, unread: list.filter(n => !n.isRead).length });
+      // Admins also see what is waiting on them, merged with their normal notifications.
+      let tasks: { id: string; title: string; body: string; kind: string; isRead: boolean; createdAt: Date }[] = [];
+      if (me.role === "admin") {
+        const [pendingListings, pendingBookings] = await Promise.all([
+          db.select({ id: properties.id, title: properties.title, createdAt: properties.createdAt }).from(properties).where(eq(properties.status, "pending_review")).orderBy(desc(properties.createdAt)).limit(20),
+          db.select({ id: bookings.id, code: bookings.code, createdAt: bookings.createdAt }).from(bookings).where(eq(bookings.status, "pending_owner")).orderBy(desc(bookings.createdAt)).limit(20),
+        ]);
+        tasks = [
+          ...pendingListings.map(p => ({ id: `admin-listing-${p.id}`, title: `إعلان بانتظار المراجعة: ${p.title}`, body: "لوحة الإدارة ← الإعلانات والوحدات: موافقة ونشر أو رفض.", kind: "admin_task", isRead: false, createdAt: p.createdAt })),
+          ...pendingBookings.map(b => ({ id: `admin-booking-${b.id}`, title: `طلب حجز بانتظار الموافقة (${b.code})`, body: "لوحة الإدارة ← الحجوزات: راجع الطلب ووافق أو ارفض.", kind: "admin_task", isRead: false, createdAt: b.createdAt })),
+        ];
+      }
+      const merged = [...tasks, ...list].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      return NextResponse.json({ notifications: merged, unread: merged.filter(n => !n.isRead).length });
     }
     if (kind === "conversations") {
       const convs = await db.select().from(conversations).where(or(eq(conversations.studentId, me.id), eq(conversations.ownerId, me.id))).orderBy(desc(conversations.updatedAt));
