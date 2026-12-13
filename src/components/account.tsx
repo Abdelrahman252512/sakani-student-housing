@@ -89,7 +89,7 @@ export function AccountView({ ctx }: { ctx: Ctx }) {
         <p className="font-bold text-sm text-heading mb-3 flex items-center gap-2"><UserRound size={16} /> بيانات الحساب</p>
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label="الاسم"><div className={inp + " bg-soft text-muted"}>{user.name}</div></Field>
-          <Field label="البريد الإلكتروني"><div className={inp + " bg-soft text-muted flex items-center gap-2"} dir="ltr" style={{ textAlign: "right" }}><Mail size={14} />{user.email}</div></Field>
+          <Field label="البريد الإلكتروني"><div className={inp + " bg-soft text-muted flex items-center gap-2 min-w-0 overflow-hidden"} dir="ltr" style={{ textAlign: "right" }}><Mail size={14} className="shrink-0" /><span className="truncate">{user.email}</span></div></Field>
         </div>
         <p className="text-xs text-muted mt-2">الدور: {user.role === "admin" ? "مشرف" : user.role === "owner" ? "مسؤول عقارات" : "طالب"}{user.isVerified ? " • موثّق ✅" : ""}</p>
       </div>
