@@ -133,7 +133,7 @@ export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any;
         {(perspective === "owner" || perspective === "admin") && accepted && <button className={btnS} disabled={busy} onClick={() => act("complete")}>إنهاء الإقامة (اكتملت)</button>}
         {["pending_owner", "awaiting_payment", "confirmed"].includes(b.status) && <ConfirmBtn label="إلغاء الحجز" className={btnS + " !text-red-600 !border-red-200 hover:!border-red-400"} confirmLabel="اضغط تاني لتأكيد الإلغاء" onConfirm={() => act("cancel", { reason: "إلغاء من " + (perspective === "student" ? "الطالب" : "مسؤول العقارات") })} />}
         <button className={btnS} onClick={message}><MessageCircle size={16} /> مراسلة</button>
-        {perspective === "student" && <button className={btnS} onClick={async () => { try { await post("/api/social", { action: "report", propertyId: b.propertyId, reason: "مشكلة في حجز " + b.code, details: prompt("اكتب تفاصيل البلاغ للإدارة:") || "" }); ctx.toast("وصل بلاغك للإدارة وهيتراجع"); } catch (e: any) { ctx.toast(e.message, "err"); } }}><Flag size={15} /> إبلاغ</button>}
+        {perspective === "student" && <button className={btnS} onClick={async () => { const details = prompt("اكتب تفاصيل البلاغ للإدارة:"); if (details === null) return; try { await post("/api/social", { action: "report", propertyId: b.propertyId, reason: "مشكلة في حجز " + b.code, details: details.trim() }); ctx.toast("وصل بلاغك للإدارة وهيتراجع"); } catch (e: any) { ctx.toast(e.message, "err"); } }}><Flag size={15} /> إبلاغ</button>}
       </div>
       {reviewOpen && <Modal title="قيّم إقامتك" onClose={() => setReviewOpen(false)}>
         <div className="space-y-4">
@@ -144,4 +144,4 @@ export function BookingCard({ ctx, b, reload, perspective }: { ctx: Ctx; b: any;
       </Modal>}
     </div>
   );
-        }
+}
