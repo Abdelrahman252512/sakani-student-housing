@@ -33,6 +33,7 @@ const td = "px-3 py-2.5 text-[13px] whitespace-nowrap";
 
 export function AdminView({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }) {
   const [tab, setTab] = useState(initialTab || "overview");
+  useEffect(() => { if (initialTab) setTab(initialTab); }, [initialTab]);
   const [d, setD] = useState<any>(null);
   const load = useCallback(async () => { try { setD(await api("/api/admin")); } catch (e: any) { ctx.toast(e.message, "err"); } }, []); // eslint-disable-line
   useEffect(() => { load(); }, [load]);
