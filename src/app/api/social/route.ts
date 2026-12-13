@@ -24,17 +24,23 @@ export async function GET(req: Request) {
       return NextResponse.json({ request: r || null });
     }
     if (kind === "notifications") {
-      const list = await db.select().from(notifications).where(eq(notifications.userId, me.id)).orderBy(desc(notifications.createdAt)).limit(50);
+      const rows = await db.select().from(notifications).where(eq(notifications.userId, me.id)).orderBy(desc(notifications.createdAt)).limit(50);
+      const list = rows.filter(n => n.type !== "admin_tasks_seen");
       // Admins also see what is waiting on them, merged with their normal notifications.
-      let tasks: { id: string; title: string; body: string; kind: string; isRead: boolean; createdAt: Date }[] = [];
+      type Task = { id: string; title: string; body: string; kind: string; isRead: boolean; createdAt: Date; target?: { name: string; tab?: string } };
+      let tasks: Task[] = [];
       if (me.role === "admin") {
-        const [pendingListings, pendingBookings] = await Promise.all([
+        const [pendingListings, pendingBookings, marker] = await Promise.all([
           db.select({ id: properties.id, title: properties.title, createdAt: properties.createdAt }).from(properties).where(eq(properties.status, "pending_review")).orderBy(desc(properties.createdAt)).limit(20),
           db.select({ id: bookings.id, code: bookings.code, createdAt: bookings.createdAt }).from(bookings).where(eq(bookings.status, "pending_owner")).orderBy(desc(bookings.createdAt)).limit(20),
+          db.select({ createdAt: notifications.createdAt }).from(notifications).where(and(eq(notifications.userId, me.id), eq(notifications.type, "admin_tasks_seen"))).orderBy(desc(notifications.createdAt)).limit(1),
         ]);
+        // Anything that was already waiting when he last opened the list is shown as seen: it stays in the list, but not in the badge.
+        const seenAt = marker[0]?.createdAt ? new Date(marker[0].createdAt).getTime() : 0;
+        const seen = (d: Date) => new Date(d).getTime() <= seenAt;
         tasks = [
-          ...pendingListings.map(p => ({ id: `admin-listing-${p.id}`, title: `إعلان بانتظار المراجعة: ${p.title}`, body: "لوحة الإدارة ← الإعلانات والوحدات: موافقة ونشر أو رفض.", kind: "admin_task", isRead: false, createdAt: p.createdAt })),
-          ...pendingBookings.map(b => ({ id: `admin-booking-${b.id}`, title: `طلب حجز بانتظار الموافقة (${b.code})`, body: "لوحة الإدارة ← الحجوزات: راجع الطلب ووافق أو ارفض.", kind: "admin_task", isRead: false, createdAt: b.createdAt })),
+          ...pendingListings.map(p => ({ id: `admin-listing-${p.id}`, title: `إعلان بانتظار المراجعة: ${p.title}`, body: "اضغط لفتح الإعلان في لوحة الإدارة.", kind: "admin_task", isRead: seen(p.createdAt), createdAt: p.createdAt, target: { name: "admin", tab: "listings" } })),
+          ...pendingBookings.map(b => ({ id: `admin-booking-${b.id}`, title: `طلب حجز بانتظار الموافقة (${b.code})`, body: "اضغط لفتح الحجز في لوحة الإدارة.", kind: "admin_task", isRead: seen(b.createdAt), createdAt: b.createdAt, target: { name: "admin", tab: "bookings" } })),
         ];
       }
       const merged = [...tasks, ...list].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -144,6 +150,13 @@ export async function POST(req: Request) {
         await db.update(conversations).set({ lastText: m.text, updatedAt: new Date() }).where(eq(conversations.id, cid));
         await notify(c.studentId === me.id ? c.ownerId : c.studentId, "رسالة جديدة", m.text.slice(0, 120), "message");
         return NextResponse.json({ message: m });
+      }
+      case "admin_tasks_seen": {
+        if (me.role !== "admin") return NextResponse.json({ ok: true });
+        const [existing] = await db.select().from(notifications).where(and(eq(notifications.userId, me.id), eq(notifications.type, "admin_tasks_seen")));
+        if (existing) await db.update(notifications).set({ createdAt: new Date() }).where(eq(notifications.id, existing.id));
+        else await db.insert(notifications).values({ userId: me.id, title: "admin_tasks_seen", body: "", type: "admin_tasks_seen", isRead: true });
+        return NextResponse.json({ ok: true });
       }
       case "read_notifications": {
         await db.update(notifications).set({ isRead: true }).where(eq(notifications.userId, me.id));
