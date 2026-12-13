@@ -123,7 +123,7 @@ export default function App() {
                 <button className="p-2.5 rounded-xl hover:bg-mint text-heading relative" onClick={async () => { const open = panel !== "notif"; setPanel(open ? "notif" : null); if (open && user.role === "admin") { try { await post("/api/social", { action: "admin_tasks_seen" }); } catch {} } loadNotifs(); }} aria-label="الإشعارات">
                   <Bell size={20} />{notifs.unread > 0 && <span className="absolute top-1.5 start-1.5 bg-red-500 text-white text-[10px] font-black rounded-full px-1 leading-4">{notifs.unread}</span>}
                 </button>
-                {panel === "notif" && <div className="fixed sm:absolute inset-x-3 sm:inset-x-auto sm:start-0 top-[68px] sm:top-full mt-2 sm:w-80 bg-surface border border-line rounded-2xl shadow-xl p-2 z-[80] max-h-[70vh] sm:max-h-96 overflow-y-auto">
+                {panel === "notif" && <div className="fixed sm:absolute inset-x-3 sm:inset-x-auto sm:end-0 top-[68px] sm:top-full mt-2 sm:w-80 sm:max-w-[calc(100vw-1.5rem)] bg-surface border border-line rounded-2xl shadow-xl p-2 z-[80] max-h-[70vh] sm:max-h-96 overflow-y-auto">
                   <div className="flex justify-between px-2 py-1.5"><b className="text-heading text-sm">الإشعارات</b><button className="text-xs text-primary font-bold" onClick={async () => { await post("/api/social", { action: "read_notifications" }); loadNotifs(); }}>تعليم الكل كمقروء</button></div>
                   {notifs.notifications.length === 0 ? <p className="text-sm text-muted p-3">لا إشعارات بعد</p> : notifs.notifications.slice(0, 12).map((n: any) => {
                     const inner = <><p className="text-[13px] font-bold text-heading flex gap-1.5 break-words whitespace-normal">{!n.isRead && <span className="w-2 h-2 bg-primary rounded-full mt-1.5 shrink-0" />}<span className="min-w-0 break-words">{n.title}</span></p><p className="text-xs text-muted break-words whitespace-normal mt-0.5">{n.body}</p></>;
@@ -802,4 +802,4 @@ function OwnersInfo({ ctx }: { ctx: Ctx }) {
       <button className={btnP + " mt-5"} onClick={start}>ابدأ دلوقتي</button>
     </div>
   </div>;
-                }
+                           }
