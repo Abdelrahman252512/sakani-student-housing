@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from "react";
-import { KeyRound, ShieldCheck, Mail, UserRound, CheckCircle2, AlertCircle } from "lucide-react";
+import { KeyRound, ShieldCheck, Mail, UserRound, CheckCircle2, AlertCircle, Eye, EyeOff } from "lucide-react";
 import { api, patch, post, Ctx } from "@/lib/client";
 import { btnP, card, Field, inp } from "./ui";
 
@@ -35,6 +35,18 @@ function NameChange({ ctx }: { ctx: Ctx }) {
         </form>}
     {err && <p className="text-sm font-bold text-red-600 mt-2 flex items-center gap-1.5"><AlertCircle size={15} /> {err}</p>}
   </div>;
+}
+
+function PasswordField({ label, value, onChange, autoComplete }: { label: string; value: string; onChange: (v: string) => void; autoComplete: string }) {
+  const [show, setShow] = useState(false);
+  return <Field label={label}>
+    <div className="relative">
+      <input className={inp + " pe-11"} type={show ? "text" : "password"} autoComplete={autoComplete} value={value} onChange={e => onChange(e.target.value)} />
+      <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} aria-pressed={show} className="absolute end-2 top-1/2 -translate-y-1/2 p-2 text-muted hover:text-primary rounded-lg">
+        {show ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
+    </div>
+  </Field>;
 }
 
 export function AccountView({ ctx }: { ctx: Ctx }) {
@@ -86,16 +98,10 @@ export function AccountView({ ctx }: { ctx: Ctx }) {
 
       <form className={card + " p-5 space-y-4"} onSubmit={submit}>
         <p className="font-bold text-sm text-heading flex items-center gap-2"><KeyRound size={16} /> تغيير كلمة المرور</p>
-        <Field label="كلمة المرور الحالية">
-          <input className={inp} type="password" autoComplete="current-password" value={f.current} onChange={e => setF({ ...f, current: e.target.value })} />
-        </Field>
+        <PasswordField label="كلمة المرور الحالية" autoComplete="current-password" value={f.current} onChange={v => setF({ ...f, current: v })} />
         <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="كلمة المرور الجديدة">
-            <input className={inp} type="password" autoComplete="new-password" value={f.next} onChange={e => setF({ ...f, next: e.target.value })} />
-          </Field>
-          <Field label="تأكيد كلمة المرور الجديدة">
-            <input className={inp} type="password" autoComplete="new-password" value={f.confirm} onChange={e => setF({ ...f, confirm: e.target.value })} />
-          </Field>
+          <PasswordField label="كلمة المرور الجديدة" autoComplete="new-password" value={f.next} onChange={v => setF({ ...f, next: v })} />
+          <PasswordField label="تأكيد كلمة المرور الجديدة" autoComplete="new-password" value={f.confirm} onChange={v => setF({ ...f, confirm: v })} />
         </div>
         <p className="text-[11px] text-muted">{MIN_PASSWORD} أحرف على الأقل. أي أجهزة تانية مسجّلة دخول هتخرج تلقائيًا، وهتفضل إنت داخل هنا.</p>
 
