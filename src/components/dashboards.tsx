@@ -1,11 +1,23 @@
 "use client";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState, useCallback } from "react";
-import { CalendarCheck, Heart, Bell, UserRound, LayoutDashboard, Building2, PlusCircle, ShieldCheck, Star, Wallet, Trash2, Pencil, Pause, Play, Send, BedDouble, TrendingUp, FileCheck2, Archive, ImagePlus, X, Loader2 } from "lucide-react";
+import { CalendarCheck, Heart, Bell, UserRound, LayoutDashboard, Building2, PlusCircle, ShieldCheck, Star, Wallet, Trash2, Pencil, Pause, Play, Send, BedDouble, TrendingUp, FileCheck2, Archive, ImagePlus, X, Loader2, Eye, EyeOff } from "lucide-react";
 import { api, post, patch, egp, fmtDate, fmtTime, Ctx, LISTING_STATUS, PROP_TYPES, UNIT_TYPES, verificationTypeLabel } from "@/lib/client";
 import { btnP, btnS, btnD, card, Empty, Loading, Field, inp, Modal, VerifiedBadge, ConfirmBtn } from "./ui";
 import { BookingCard, PropertyCard } from "./cards";
 import { trackEvent, trackListingStatusChange } from "@/lib/analytics";
+
+function PasswordInput({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const [show, setShow] = useState(false);
+  return <Field label={label}>
+    <div className="relative">
+      <input type={show ? "text" : "password"} className={inp + " pe-11"} value={value} onChange={e => onChange(e.target.value)} />
+      <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} aria-pressed={show} className="absolute end-2 top-1/2 -translate-y-1/2 p-2 text-muted hover:text-primary rounded-lg">
+        {show ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
+    </div>
+  </Field>;
+}
 
 function SideNav({ items, tab, setTab }: any) {
   return <div className="flex lg:flex-col gap-1.5 overflow-x-auto no-scrollbar w-full min-w-0 max-w-full lg:w-56 lg:shrink-0">
@@ -74,8 +86,8 @@ export function StudentDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string
               </div>
               <h3 className="font-black text-heading text-lg pt-2">تغيير كلمة المرور</h3>
               <div className="grid sm:grid-cols-2 gap-4">
-                <Field label="الحالية"><input type="password" className={inp} value={profile.currentPassword} onChange={e => setProfile({ ...profile, currentPassword: e.target.value })} /></Field>
-                <Field label="الجديدة (٨+ أحرف)"><input type="password" className={inp} value={profile.newPassword} onChange={e => setProfile({ ...profile, newPassword: e.target.value })} /></Field>
+                <PasswordInput label="الحالية" value={profile.currentPassword} onChange={v => setProfile({ ...profile, currentPassword: v })} />
+                <PasswordInput label="الجديدة (٨+ أحرف)" value={profile.newPassword} onChange={v => setProfile({ ...profile, newPassword: v })} />
               </div>
               <button className={btnP}>حفظ التعديلات</button>
               <p className="text-xs text-muted">حالة التوثيق: {ctx.user?.isVerified ? "✅ حساب موثّق" : "غير موثّق بعد — التوثيق بيتم بواسطة الإدارة بعد مراجعة الإثبات الجامعي"}</p>
