@@ -122,7 +122,7 @@ export function OwnerDash({ ctx, initialTab }: { ctx: Ctx; initialTab?: string }
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="flex flex-wrap items-center gap-3 mb-6">
-        <div><h1 className="text-2xl font-black text-heading">لوحة مسؤول العقارات — {ctx.user?.name}</h1><p className="text-muted text-sm flex items-center gap-2">{ctx.user?.isVerified ? <VerifiedBadge small /> : <span className="text-amber-700 font-bold">حسابك غير موثّق بعد — قدّم مستنداتك من تبويب التوثيق</span>}</p></div>
+        <div><h1 className="text-2xl font-black text-heading">لوحة مسؤول العقارات — {ctx.user?.name}</h1><p className="text-muted text-sm flex items-center gap-2">{ctx.user?.isVerified && <VerifiedBadge small />}</p></div>
         <button className={btnP + " ms-auto"} onClick={() => setTab("new")}><PlusCircle size={17} /> أضف سكن جديد</button>
       </div>
       <div className="flex flex-col lg:flex-row gap-5 items-start">
